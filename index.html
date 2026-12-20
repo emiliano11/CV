@@ -73,10 +73,16 @@ header h1{font-size:clamp(40px,7vw,72px);letter-spacing:-.02em}
 footer{border-top:1px solid var(--line)}
 @media(max-width:780px){header .in{grid-template-columns:minmax(0,1fr)}#stage{max-height:42vh;aspect-ratio:4/3}.grid2{grid-template-columns:minmax(0,1fr)}.job{grid-template-columns:minmax(0,1fr);gap:4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.contact button.alt{background:transparent;color:#fff;border:1px solid #ffffff88}
+html[lang=en] .flow div::before{content:"Step " counter(f)}
+@media print{nav,#stage,.contact,#op-ui,#op-canvas,#op-meter,#op-pad,#op-help,#op-toast,#toast,footer{display:none!important}
+body{background:#fff;color:#000}header,.ai,.pale{background:#fff!important;color:#000!important}.ai h2,.ai h3,.ai .card,.ai .note,.ai .lead,.flow b{color:#000!important}.ai .card{background:#fff!important;border-color:#ccc!important}
+.band{padding:14px 0}.card{break-inside:avoid}header .in{display:block}.role,.tags span{color:#000!important;border-color:#999!important}.flow div{border-color:#999}
+header::after{content:"emilianodavila11@gmail.com · Pando, Canelones";display:block;margin-top:8px}}
 </style>
 </head>
 <body>
-<nav><div class="in"><b>Emiliano Dávila</b><a href="#perfil">Perfil</a><a href="#experiencia">Experiencia</a><a href="#formacion">Formación</a><a href="#ia">Con IA</a><a href="#contacto">Contacto</a><a href="juego/">Juego</a></div></nav>
+<nav><div class="in"><b>Emiliano Dávila</b><a href="#perfil">Perfil</a><a href="#experiencia">Experiencia</a><a href="#formacion">Formación</a><a href="#ia">Con IA</a><a href="#contacto">Contacto</a><a href="juego/">Juego</a><a href="?lang=en" id="langBtn">English</a></div></nav>
 
 <header class="band" style="padding-top:clamp(20px,3vw,40px)">
   <div class="in">
@@ -87,6 +93,7 @@ footer{border-top:1px solid var(--line)}
       <div class="contact" id="contacto">
         <button id="cMail" data-v="emilianodavila11@gmail.com">emilianodavila11@gmail.com · Copiar</button>
         <a class="play" href="juego/">Recorrer mi ciudad en 3D</a>
+        <button id="pdfBtn" class="alt">Descargar CV en PDF</button>
       </div>
     </div>
     <div id="stage" aria-label="Figura 3D: una pieza industrial rodeada por una red de nodos que representa la inteligencia artificial">
@@ -254,6 +261,54 @@ footer{border-top:1px solid var(--line)}
   }
 }
 </script>
+<script>
+(()=>{
+  const q=new URLSearchParams(location.search),en=q.get('lang')==='en';
+  document.documentElement.lang=en?'en':'es-UY';
+  const btn=document.getElementById('langBtn');
+  if(btn){btn.textContent=en?'Español':'English';btn.href=en?'./':'?lang=en'}
+  document.querySelectorAll('a[href="juego/"]').forEach(a=>{if(en)a.href='juego/?lang=en'});
+  if(en){
+    const T={
+'Perfil':'Profile','Experiencia':'Experience','Formación':'Education','Con IA':'With AI','Contacto':'Contact','Juego':'Game',
+'Operario industrial en Softys · Estudiante de Mecatrónica · Uso la inteligencia artificial para crear y resolver':'Industrial operator at Softys · Mechatronics student · I use artificial intelligence to build and solve problems',
+'Turnos rotativos':'Rotating shifts','Libreta E, G2, H':'Driver’s license E, G2, H','Carné de salud vigente':'Valid health card',
+'emilianodavila11@gmail.com · Copiar':'emilianodavila11@gmail.com · Copy','Recorrer mi ciudad en 3D':'Explore my 3D city','Descargar CV en PDF':'Download CV as PDF',
+'Industria + IA · movelo con el dedo o el mouse':'Industry + AI · move it with your finger or mouse',
+'Operario industrial con casi 4 años de experiencia en Softys Pando, en Conversión y Fabricación. Conozco a fondo los procesos internos, las normas de seguridad y la operación de maquinaria.':'Industrial operator with almost 4 years of experience at Softys Pando, in Converting and Manufacturing. I know the internal processes, safety rules and machine operation in depth.',
+'Estudio el Bachillerato Técnico de Operador Industrial en Mecatrónica y me estoy formando en programación. Uso herramientas de inteligencia artificial para aprender más rápido y para armar proyectos propios, como esta misma página.':'I am studying a technical high school degree as an Industrial Operator in Mechatronics and training in programming. I use AI tools to learn faster and to build my own projects, like this very page.',
+'años casi en Softys':'years at Softys, almost','áreas de planta':'plant areas','proyectos hechos con IA':'projects built with AI',
+'Ene 2023 – hoy':'Jan 2023 – today','Softys, Pando · Fabricación':'Softys, Pando · Manufacturing','Preparación de pasta para la máquina de papel.':'Pulp preparation for the paper machine.',
+'Operario de molasa y PRP4.':'Molasa and PRP4 operator.','Ayudante de caldera.':'Boiler assistant.','Turnos rotativos de mañana, tarde y noche, con normas de seguridad.':'Rotating morning, afternoon and night shifts, following safety rules.',
+'Softys, Pando · Conversión':'Softys, Pando · Converting','Operación de prensa y línea 30.':'Press and line 30 operation.','Referencias a pedido.':'References available on request.',
+'Formación y habilidades':'Education and skills','En curso desde abril 2026':'In progress since April 2026','Bachillerato Técnico Profesional':'Technical Professional High School Degree',
+'Operador Industrial, Mecatrónica. LATU / UTU.':'Industrial Operator, Mechatronics. LATU / UTU.','En curso':'In progress','Programación orientada a objetos y bases del desarrollo de software.':'Object-oriented programming and software development basics.',
+'Mayo – agosto 2019':'May – August 2019','Reparación de PC y equipos móviles Ceibal':'PC and Ceibal mobile device repair','Abril – septiembre 2018':'April – September 2018','Tester de software':'Software tester',
+'INEFOP. Diseño y registro de casos de prueba en equipo.':'INEFOP. Designing and logging test cases as a team.','Habilidades':'Skills','Operación de maquinaria industrial':'Industrial machine operation','Normas de seguridad':'Safety rules',
+'Inglés intermedio':'Intermediate English','Impresión 3D':'3D printing','Reparación de PC':'PC repair','Herramientas de IA':'AI tools',
+'Lo que hago con inteligencia artificial':'What I do with artificial intelligence',
+'Me estoy adaptando al cambio: uso la IA como compañera de trabajo para aprender, planificar y construir cosas que antes necesitaban un equipo.':'I am adapting to change: I use AI as a work partner to learn, plan and build things that used to need a whole team.',
+'Sitio web de datos públicos':'Public data website','Proyecto de Centra Labs: páginas que muestran en qué gasta el Estado uruguayo y qué compra cada intendencia, con un mapa por departamento. Es de código abierto y aclara que los recuentos los lleva una IA.':'A Centra Labs project: pages that show what the Uruguayan State spends on and what each local government buys, with a map by department. It is open source and states that the counts are kept by an AI.',
+'Herramienta personal':'Personal tool','Una app que hice con IA para seguir precios de criptomonedas y ordenar mi estrategia antes de operar.':'An app I built with AI to follow cryptocurrency prices and organize my strategy before trading.',
+'Comercio electrónico':'E-commerce','Mi tienda online de medias y ropa interior en Shopify. Con IA armé la marca, el logo, los textos, las imágenes de producto y las políticas de la tienda.':'My online store for socks and underwear on Shopify. With AI I built the brand, logo, copy, product images and store policies.',
+'Cómo trabajo con IA':'How I work with AI','Construir y planificar':'Build and plan','Páginas web, apps, organización de proyectos y de mi semana de turnos.':'Websites, apps, project planning and my weekly shift schedule.',
+'Imagen y diseño':'Images and design','Logos, imágenes y piezas visuales para redes y para la tienda.':'Logos, images and visuals for social media and the store.','Segunda opinión':'Second opinion','Contrasto ideas y respuestas entre herramientas antes de decidir.':'I compare ideas and answers across tools before deciding.',
+'Defino el problema':'I define the problem','Qué necesito y para quién.':'What I need and for whom.','Le pido a la IA':'I ask the AI','Con contexto claro y ejemplos.':'With clear context and examples.','Reviso y corrijo':'I review and fix','No uso nada sin entenderlo.':'I never use anything I don’t understand.','Lo pongo a andar':'I put it to work','Pruebo, ajusto y sigo aprendiendo.':'I test, adjust and keep learning.',
+'Esta página la armé con ayuda de inteligencia artificial y la figura 3D está hecha con Three.js. Eso también forma parte de lo que sé hacer.':'I built this page with the help of artificial intelligence, and the 3D figure is made with Three.js. That is also part of what I can do.',
+'Flechas para moverte · arriba para saltar · X para martillar · o hacé clic en una palabra':'Arrows to move · up to jump · X to hammer · or click any word',
+'Arreglar todo':'Fix everything','Guardar al operario':'Put the operator away','Soltar al operario':'Release the operator','Paf':'Bam'
+    };
+    const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('script,style')?2:1});
+    const list=[];while(tw.nextNode())list.push(tw.currentNode);
+    list.forEach(t=>{const k=t.nodeValue.trim();if(T[k])t.nodeValue=t.nodeValue.replace(k,T[k])});
+    document.querySelectorAll('[data-v]').forEach(b=>{if(b.textContent.includes('Copiar'))b.textContent=b.textContent.replace('Copiar','Copy')});
+    document.title='Emiliano Dávila CV';
+  }
+  const pdf=document.getElementById('pdfBtn');if(pdf)pdf.addEventListener('click',()=>{try{window.print()}catch(e){}});
+  if(q.get('print')==='1')setTimeout(()=>{try{window.print()}catch(e){}},900);
+})();
+</script>
+
 <style>
 #op-ui{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 32px)}
 #op-ui button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid #0b1a5c;background:#ffd84a;color:#0b1a5c;cursor:pointer;box-shadow:0 4px 0 #0b1a5c}
@@ -262,8 +317,14 @@ footer{border-top:1px solid var(--line)}
 #op-ui .sec{background:#fff}
 #op-ui .hidden{display:none}
 #op-meter{position:fixed;left:16px;bottom:16px;z-index:50;background:#0b1a5c;color:#fff;border-radius:10px;padding:8px 14px;font:600 14px Inter,sans-serif;display:none}
-#op-pad{position:fixed;left:16px;bottom:64px;z-index:50;display:none;gap:8px}
+#op-pad{position:fixed;left:16px;bottom:72px;z-index:50;display:none;gap:14px;align-items:flex-end}
+#op-stick{position:relative;width:110px;height:110px;border-radius:50%;background:#0b1a5c99;border:2px solid #ffffffaa;touch-action:none}
+#op-knob{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:#ffd84a;border:2px solid #0b1a5c;pointer-events:none}
 #op-pad button{width:56px;height:56px;border-radius:14px;border:2px solid #0b1a5c;background:#ffffffe6;color:#0b1a5c;font:700 15px Inter,sans-serif;touch-action:none}
+.w.taped{display:inline-block;transform:rotate(var(--r,0deg));background:linear-gradient(transparent 36%,#e6d8a6e6 36% 64%,transparent 64%)}
+.tilt{transform:rotate(var(--t,0deg));transition:transform .4s}
+.w.wig{display:inline-block;animation:wig .5s}
+@keyframes wig{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 #op-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 #op-toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:60;background:#ffd84a;color:#0b1a5c;border:2px solid #0b1a5c;border-radius:12px;padding:10px 16px;font:600 16px Inter,sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 #op-toast.on{opacity:1}
@@ -274,10 +335,10 @@ body.op-on .w{cursor:crosshair}
 @media(max-width:700px){#op-help{display:none!important}}
 </style>
 <canvas id="op-canvas" aria-hidden="true"></canvas>
-<div id="op-meter" role="status">Destrozo: 0%</div>
+<div id="op-meter" role="status">Días sin accidentes: 0</div>
 <div id="op-help">Flechas para moverte · arriba para saltar · X para martillar · o hacé clic en una palabra</div>
 <div id="op-pad" aria-label="Controles del operario">
-  <button id="op-l" aria-label="Izquierda">◀</button><button id="op-r" aria-label="Derecha">▶</button><button id="op-j" aria-label="Saltar">▲</button><button id="op-h" aria-label="Martillar">Paf</button>
+  <div id="op-stick" aria-label="Palanca para mover al operario"><div id="op-knob"></div></div><button id="op-h" aria-label="Martillar">Paf</button>
 </div>
 <div id="op-ui">
   <button id="op-fix" class="hidden">Arreglar todo</button>
@@ -290,7 +351,11 @@ body.op-on .w{cursor:crosshair}
   const $=id=>document.getElementById(id);
   const cv=$('op-canvas'),ctx=cv.getContext('2d');
   const meter=$('op-meter'),toast=$('op-toast');
-  let on=false,wrapped=false,words=[],plats=[],parts=[],broken=0,raf=0,last=0;
+  let on=false,wrapped=false,words=[],plats=[],parts=[],broken=0,raf=0,last=0,days=0,dayT=0,bubble=null;
+  const EN=document.documentElement.lang==='en',L=(a,b)=>EN?b:a;
+  const EXC=EN?['It was like this when I got here','Preventive maintenance','I didn’t touch that','Leaving it better than I found it','The wind did it','Quality control']:['Estaba así cuando llegué','Es mantenimiento preventivo','Eso no lo toqué yo','Lo dejo mejor de lo que estaba','Fue el viento','Control de calidad'];
+  const meterText=()=>L('Días sin accidentes: ','Days without accidents: ')+days+(broken?L(' · Destrozo: ',' · Damage: ')+Math.round(broken/words.length*100)+'%':'');
+  const talk=t=>{bubble={t,life:2.2}};
   const P={x:0,y:0,vx:0,vy:0,w:24,h:36,ground:false,face:1,swing:0,step:0};
   const keys={},pad={l:0,r:0,j:0};
   const say=t=>{toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),2600)};
@@ -330,20 +395,28 @@ body.op-on .w{cursor:crosshair}
   function hit(x,y,w,h,power){
     let n=0;const sx=scrollX,sy=scrollY;
     for(const s of words){if(s.dataset.b)continue;const r=s.getBoundingClientRect();const rx=r.left+sx,ry=r.top+sy;
-      if(rx<x+w&&rx+r.width>x&&ry<y+h&&ry+r.height>y){breakWord(s,r,rx,ry,power);if(++n>6)break}}
+      if(r.width>0&&rx<x+w&&rx+r.width>x&&ry<y+h&&ry+r.height>y){if(breakWord(s,r,rx,ry,power))n++;if(n>6)break}}
+    if(n)talk(EXC[Math.floor(Math.random()*EXC.length)]);
     return n;
   }
   function breakWord(s,r,rx,ry,dir){
-    const cs=getComputedStyle(s);s.dataset.b=1;s.style.visibility='hidden';broken++;
+    if(s.closest('[data-v]')){s.classList.remove('wig');void s.offsetWidth;s.classList.add('wig');talk(L('Este no se rompe: es para que me contrates','This one doesn’t break: it’s so you can hire me'));return false}
+    const cs=getComputedStyle(s);days=0;dayT=0;s.dataset.b=1;s.style.visibility='hidden';broken++;
     parts.push({t:s.textContent,x:rx,y:ry,w:r.width,h:r.height,vx:(dir||(Math.random()-.5))*(120+Math.random()*180),vy:-200-Math.random()*220,a:0,va:(Math.random()-.5)*10,life:3,font:cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily,col:cs.color});
-    meter.textContent='Destrozo: '+Math.round(broken/words.length*100)+'%';
+    meter.textContent=meterText();
     $('op-fix').classList.remove('hidden');
-    if(broken===25)say('Eso dolió. Tranquilo, también sé reparar.');
-    if(broken===Math.floor(words.length*.6))say('Casi no queda CV. El botón Arreglar todo te espera.');
+    if(broken===25)say(L('Eso dolió. Tranquilo, también sé reparar.','That hurt. Relax, I can fix things too.'));
+    if(broken===Math.floor(words.length*.6))say(L('Casi no queda CV. El botón Arreglar todo te espera.','Barely any CV left. The Fix everything button is waiting.'));
+    return true;
   }
   function fixAll(){
-    words.forEach(s=>{delete s.dataset.b;s.style.visibility=''});broken=0;parts=[];meter.textContent='Destrozo: 0%';
-    $('op-fix').classList.add('hidden');say('Listo, todo arreglado. Reparar también es parte del trabajo.');
+    const fixed=words.filter(s=>s.dataset.b);
+    fixed.forEach(s=>{delete s.dataset.b;s.style.visibility='';s.style.setProperty('--r',(Math.random()*10-5).toFixed(1)+'deg');s.classList.add('taped')});
+    const secs=[...document.querySelectorAll('header,section,footer')];secs.forEach(e=>{e.classList.add('tilt');e.style.setProperty('--t',(Math.random()*1.4-.7).toFixed(2)+'deg')});
+    broken=0;parts=[];meter.textContent=meterText();$('op-fix').classList.add('hidden');
+    say(L('Arreglado con cinta. En un ratito queda como nuevo.','Fixed with tape. Give it a moment and it’ll be good as new.'));talk(L('Listo, quedó firme','Done, rock solid'));
+    setTimeout(()=>{fixed.forEach(s=>s.classList.remove('taped'));secs.forEach(e=>e.style.setProperty('--t','0deg'));setTimeout(()=>secs.forEach(e=>e.classList.remove('tilt')),450);if(on)collect()},4500);
+    if(on)setTimeout(collect,50);
   }
 
   function step(now){
@@ -364,6 +437,10 @@ body.op-on .w{cursor:crosshair}
     for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.vy+=1500*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt;q.life-=dt;if(q.life<=0){parts.splice(i,1);continue}
       ctx.save();ctx.globalAlpha=Math.min(1,q.life);ctx.translate(q.x-scrollX+q.w/2,q.y-scrollY+q.h/2);ctx.rotate(q.a);ctx.font=q.font;ctx.fillStyle=q.col;ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText(q.t,0,0);ctx.restore()}
     drawP(P.x-scrollX,P.y-scrollY);
+    dayT+=dt;if(dayT>2.5){dayT=0;days++;meter.textContent=meterText()}
+    if(bubble){bubble.life-=dt;if(bubble.life<=0)bubble=null;else{ctx.save();ctx.font='600 14px Inter, sans-serif';const tw=ctx.measureText(bubble.t).width+20,bx=Math.min(Math.max(8,P.x-scrollX+P.w/2-tw/2),innerWidth-tw-8),by=P.y-scrollY-48;
+      ctx.globalAlpha=Math.min(1,bubble.life*2);ctx.fillStyle='#fff';ctx.strokeStyle='#0b1a5c';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,tw,28,10):ctx.rect(bx,by,tw,28);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(P.x-scrollX+P.w/2-6,by+28);ctx.lineTo(P.x-scrollX+P.w/2,by+36);ctx.lineTo(P.x-scrollX+P.w/2+6,by+28);ctx.fill();ctx.fillStyle='#0b1a5c';ctx.textBaseline='middle';ctx.fillText(bubble.t,bx+10,by+14);ctx.restore()}}
     raf=requestAnimationFrame(step);
   }
   function swing(){if(P.swing<=0){P.swing=14;P.hitDone=0}}
@@ -372,15 +449,18 @@ body.op-on .w{cursor:crosshair}
     if(on)return;on=true;document.body.classList.add('op-on');wrap();fit();collect();
     P.x=scrollX+innerWidth*.6;P.y=scrollY+20;P.vx=P.vy=0;
     meter.style.display='block';$('op-go').classList.add('hidden');$('op-stop').classList.remove('hidden');
-    last=performance.now();raf=requestAnimationFrame(step);say('Usá el martillo: cada palabra se puede romper.');
+    last=performance.now();raf=requestAnimationFrame(step);meter.textContent=meterText();say(matchMedia('(pointer:coarse)').matches?L('Mové al operario con la palanca y rompé con Paf.','Move the operator with the stick and smash with Bam.'):L('Usá el martillo: cada palabra se puede romper.','Use the hammer: every word can be broken.'));
   }
   function stop(){on=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,innerWidth,innerHeight);document.body.classList.remove('op-on');meter.style.display='none';$('op-go').classList.remove('hidden');$('op-stop').classList.add('hidden')}
 
   $('op-go').onclick=start;$('op-stop').onclick=stop;$('op-fix').onclick=fixAll;
   addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','a','d','w',' ','x','j'].includes(k)){e.preventDefault();keys[k]=true;if(k==='x'||k==='j')swing()}if(k==='escape')stop()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-  const hold=(id,k)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();pad[k]=1;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>pad[k]=0))};
-  hold('op-l','l');hold('op-r','r');hold('op-j','j');$('op-h').addEventListener('pointerdown',e=>{e.preventDefault();swing()});
+    const st=$('op-stick'),kn=$('op-knob');let sp=null;
+  const mv=e=>{const b=st.getBoundingClientRect();let x=e.clientX-b.left-55,y=e.clientY-b.top-55;const l=Math.hypot(x,y),m=40;if(l>m){x*=m/l;y*=m/l}kn.style.transform=`translate(${x}px,${y}px)`;pad.l=x<-12?1:0;pad.r=x>12?1:0;pad.j=y<-24?1:0};
+  st.addEventListener('pointerdown',e=>{e.preventDefault();sp=e.pointerId;st.setPointerCapture(sp);mv(e)});st.addEventListener('pointermove',e=>{if(e.pointerId===sp)mv(e)});
+  ['pointerup','pointercancel'].forEach(ev=>st.addEventListener(ev,()=>{sp=null;pad.l=pad.r=pad.j=0;kn.style.transform=''}));
+  $('op-h').addEventListener('pointerdown',e=>{e.preventDefault();swing()});
   document.addEventListener('click',e=>{if(!on)return;const s=e.target.closest('.w');if(!s||s.dataset.b)return;e.preventDefault();const r=s.getBoundingClientRect();breakWord(s,r,r.left+scrollX,r.top+scrollY,0)},true);
   const ro=new ResizeObserver(()=>{if(on){fit();collect()}});ro.observe(document.body);
 })();

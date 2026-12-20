@@ -62,9 +62,9 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   <div id="places" aria-label="Ir a un lugar"></div>
   <aside id="panel" aria-live="polite"><button class="close" id="close">Cerrar</button><div id="pbody"></div></aside>
   <button class="btn" id="car">Subir a la camioneta (E)</button>
-  <div id="help">Movete con las flechas o W A S D · E para subir o bajar de la camioneta</div>
+  <div id="help">Movete con las flechas o W A S D · E para subir o bajar · clic derecho y arrastrá para girar</div>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
-  <div id="win" role="status"><h2>¡Recorriste todo!</h2><p>Ya conocés mi casa, mi trabajo y lo que estudio. Si te gustó, escribime a emilianodavila11@gmail.com.</p><button class="ghost" style="color:#0b1a5c;border-color:#0b1a5c;background:transparent" id="winClose">Seguir paseando</button></div>
+  <div id="win" role="status"><h2>¡Recorriste todo!</h2><p>Ya conocés mi casa, mi trabajo y lo que estudio. Si te gustó, escribime a emilianodavila11@gmail.com.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="b" id="pdfLink" href="../?print=1" style="background:#0b1a5c;color:#fff">Descargar mi CV en PDF</a><button class="ghost" style="color:#0b1a5c;border-color:#0b1a5c;background:transparent" id="winClose">Seguir paseando</button></div></div>
   <div id="intro">
     <div class="box">
       <h2>Bienvenido a mi barrio</h2>
@@ -85,12 +85,28 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
     {id:'ia',name:'Laboratorio de IA',k:'Lo que hago con inteligencia artificial',pos:[9,10],html:`<p><b>Estado Abierto:</b> sitio de Centra Labs que muestra en qué gasta el Estado uruguayo y qué compra cada intendencia. Código abierto.</p><p><b>Mesa de trading:</b> app personal hecha con IA para seguir precios de criptomonedas y ordenar mi estrategia.</p><p><b>Velvet Street:</b> mi tienda online; con IA armé marca, logo, textos e imágenes.</p><p><b>Cómo las uso:</b> Claude para construir y planificar, ChatGPT para imagen y diseño, Gemini como segunda opinión. Reviso todo antes de usarlo.</p><p style="color:#4a5168;font-size:14px">Esta ciudad la armé con ayuda de IA y Three.js.</p>`},
     {id:'taller',name:'Taller',k:'Habilidades',pos:[27,-6],html:`<div class="tags"><span>Operación de maquinaria industrial</span><span>Normas de seguridad</span><span>Inglés intermedio</span><span>Java</span><span>AutoCAD</span><span>Impresión 3D</span><span>CNC</span><span>Reparación de PC</span><span>Herramientas de IA</span></div>`}
   ];
+  const EN=new URLSearchParams(location.search).get('lang')==='en',L=(a,b)=>EN?b:a;
+  if(EN){
+    document.documentElement.lang='en';
+    const E={casa:['My home','Pando, Canelones',`<p>This is where I live, in Pando, Canelones.</p><p>Industrial operator with almost 4 years of experience, Mechatronics student, and someone who uses AI to build and solve problems.</p><p style="font-size:18px"><b>emilianodavila11@gmail.com</b></p><button class="btn" id="copyMail">Copy email</button><p style="margin-top:10px">Driver’s license E, G2, H. Valid health card.</p>`],
+      fabrica:['Softys factory','Experience · Jan 2023 – today',`<ul><li>Pulp preparation for the paper machine.</li><li>Molasa and PRP4 operator.</li><li>Boiler assistant.</li><li>Converting: press and line 30 (2023 – 2024).</li><li>Rotating morning, afternoon and night shifts, following safety rules.</li></ul><p style="color:#4a5168;font-size:14px">References available on request.</p>`],
+      uni:['LATU / UTU school','Education',`<p><b>Technical Professional High School Degree</b>, Industrial Operator in Mechatronics. LATU / UTU, in progress since April 2026.</p><p><b>Java bootcamp</b>, in progress.</p><p><b>PC and Ceibal mobile device repair</b>, Red Qualitas · INEFOP, May – August 2019.</p><p><b>Software tester</b>, INEFOP, April – September 2018.</p>`],
+      ia:['AI lab','What I do with artificial intelligence',`<p><b>Estado Abierto:</b> a Centra Labs website that shows what the Uruguayan State spends on and what each local government buys. Open source.</p><p><b>Trading desk:</b> a personal app I built with AI to follow crypto prices and organize my strategy.</p><p><b>Velvet Street:</b> my online store; with AI I built the brand, logo, copy and images.</p><p><b>How I use them:</b> Claude to build and plan, ChatGPT for images and design, Gemini as a second opinion. I review everything before using it.</p><p style="color:#4a5168;font-size:14px">I built this city with AI and Three.js.</p>`],
+      taller:['Workshop','Skills',`<div class="tags"><span>Industrial machine operation</span><span>Safety rules</span><span>Intermediate English</span><span>Java</span><span>AutoCAD</span><span>3D printing</span><span>CNC</span><span>PC repair</span><span>AI tools</span></div>`]};
+    S.forEach(x=>{const e=E[x.id];x.name=e[0];x.k=e[1];x.html=e[2]});
+    const set=(sel,t)=>{const el=document.querySelector(sel);if(el)el.innerHTML=t};
+    set('#intro h2','Welcome to my neighborhood');set('#intro p','I’m Emiliano, an industrial operator at Softys and a Mechatronics student. Walk around or hop in my pickup to visit my home, the factory where I work, the school, the workshop and my AI lab.');
+    set('#play','Start');document.querySelectorAll('a[href="../"]').forEach(a=>{a.textContent='View classic CV';a.href='../?lang=en'});
+    set('#help','Move with the arrows or W A S D · E to get in or out · right-click and drag to rotate');set('#close','Close');
+    set('#win h2','You saw it all!');set('#win p','Now you know my home, my work and what I study. If you liked it, email me at emilianodavila11@gmail.com.');set('#winClose','Keep exploring');
+    const pl=$('pdfLink');pl.textContent='Download my CV as PDF';pl.href='../?print=1&lang=en';$('car').textContent='Get in the pickup (E)';$('count').textContent='0 of 5 places';
+  }
   const panel=$('panel'),pbody=$('pbody');const visited=new Set();let open=null,running=false;
   $('places').innerHTML=S.map((s,i)=>`<button data-i="${i}" id="go-${s.id}">${s.name}</button>`).join('');
   $('close').onclick=()=>{panel.classList.remove('on');open=null};
   $('winClose').onclick=()=>{$('win').style.display='none'};
-  panel.addEventListener('click',async e=>{if(e.target.id==='copyMail'){try{await navigator.clipboard.writeText('emilianodavila11@gmail.com');e.target.textContent='Copiado'}catch(_){e.target.textContent='emilianodavila11@gmail.com'}}});
-  if(!window.THREE){$('help').textContent='No se pudo cargar la ciudad. Usá el CV clásico.';return}
+  panel.addEventListener('click',async e=>{if(e.target.id==='copyMail'){try{await navigator.clipboard.writeText('emilianodavila11@gmail.com');e.target.textContent=L('Copiado','Copied')}catch(_){e.target.textContent='emilianodavila11@gmail.com'}}});
+  if(!window.THREE){$('help').textContent=L('No se pudo cargar la ciudad. Usá el CV clásico.','The city could not load. Use the classic CV.');return}
 
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const game=$('game');
@@ -191,14 +207,20 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   let lastToggle=0;
   function toggleCar(){
     const t=performance.now();if(t-lastToggle<400)return;lastToggle=t;
-    if(driving){driving=false;truckSpeed=0;const side=new THREE.Vector3(-1.8,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);av.position.copy(truck.position).add(side);av.visible=true;carBtn.textContent='Subir a la camioneta (E)';$('help').textContent='Movete con las flechas o W A S D · E para subir o bajar de la camioneta'}
-    else if(av.position.distanceTo(truck.position)<3.4){driving=true;av.visible=false;carBtn.textContent='Bajar de la camioneta (E)';$('help').textContent='Manejá con las flechas o W A S D · E para bajar'}
+    if(driving){driving=false;truckSpeed=0;const side=new THREE.Vector3(-1.8,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);av.position.copy(truck.position).add(side);av.visible=true;carBtn.textContent=L('Subir a la camioneta (E)','Get in the pickup (E)');$('help').textContent=L('Movete con las flechas o W A S D · E para subir o bajar · clic derecho y arrastrá para girar','Move with the arrows or W A S D · E to get in or out · right-click and drag to rotate')}
+    else if(av.position.distanceTo(truck.position)<3.4){driving=true;av.visible=false;carBtn.textContent=L('Bajar de la camioneta (E)','Get out of the pickup (E)');$('help').textContent=L('Manejá con las flechas o W A S D · E para bajar','Drive with the arrows or W A S D · E to get out')}
   }
 
+  let yaw=0,zoom=1,drag=null;const cvEl=renderer.domElement;
+  cvEl.addEventListener('contextmenu',e=>e.preventDefault());
+  cvEl.addEventListener('pointerdown',e=>{if(e.button===2||e.pointerType==='touch'){drag={id:e.pointerId,x:e.clientX};cvEl.setPointerCapture(e.pointerId)}});
+  cvEl.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.008;drag.x=e.clientX}});
+  ['pointerup','pointercancel'].forEach(ev=>cvEl.addEventListener(ev,e=>{if(drag&&e.pointerId===drag.id)drag=null}));
+  cvEl.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(1.8,Math.max(.6,zoom*(e.deltaY>0?1.08:.93)))},{passive:false});
   const fit=()=>{const w=game.clientWidth,h=game.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
   const ro=new ResizeObserver(fit);ro.observe(game);
   const openPanel=s=>{if(open===s)return;open=s;pbody.innerHTML=`<div class="k">${s.k}</div><h2>${s.name}</h2>${s.html}`;panel.classList.add('on');
-    if(!visited.has(s.id)){visited.add(s.id);$('go-'+s.id).classList.add('done');$('count').textContent=`${visited.size} de 5 lugares`;if(visited.size===5)setTimeout(()=>{$('win').style.display='block'},900)}};
+    if(!visited.has(s.id)){visited.add(s.id);$('go-'+s.id).classList.add('done');$('count').textContent=L(`${visited.size} de 5 lugares`,`${visited.size} of 5 places`);if(visited.size===5)setTimeout(()=>{$('win').style.display='block'},900)}};
 
   const tmp=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);let walk=0,last=performance.now();
   const camWalk=new THREE.Vector3(0,10,12),camDrive=new THREE.Vector3(0,15,17);
@@ -209,6 +231,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   function step(now){
     if(!running)return;const dt=Math.min((now-last)/1000,.05);last=now;
     let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
+    if(yaw){const c=Math.cos(yaw),s2=Math.sin(yaw);const rx=dx*c+dz*s2,rz=-dx*s2+dz*c;dx=rx;dz=rz}
     const me=driving?truck:av;
     if(target){tmp.subVectors(target,me.position);tmp.y=0;if(tmp.length()<.4)target=null;else{tmp.normalize();dx=tmp.x;dz=tmp.z}}
     const len=Math.hypot(dx,dz);
@@ -230,7 +253,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
     if(!reduce){S.forEach(s=>{const sp=s.g.userData.spin;if(sp){sp.rotation.y+=dt;sp.rotation.x+=dt*.4}})}
     smoke.forEach(p=>{p.userData.t+=dt*(reduce?0:1);const t=p.userData.t%4;p.position.set(chimneyW.x+Math.sin(t*1.3+p.id)*.6+t*.5,chimneyW.y+t*1.6,chimneyW.z+t*.2);const s=.5+t*.55;p.scale.set(s,s,s);p.material.opacity=Math.max(0,.75-t*.19)});
     // cámara
-    tmp.copy(me.position).add(driving?camDrive:camWalk);cam.position.lerp(tmp,reduce?1:.07);cam.lookAt(me.position.x,1,me.position.z);
+    tmp.copy(driving?camDrive:camWalk).multiplyScalar(zoom).applyAxisAngle(UP,yaw).add(me.position);cam.position.lerp(tmp,reduce||drag?1:.07);cam.lookAt(me.position.x,1,me.position.z);
     renderer.render(scene,cam);requestAnimationFrame(step);
   }
   function start(){if(running)return;running=true;fit();last=performance.now();requestAnimationFrame(step)}
