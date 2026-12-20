@@ -31,7 +31,7 @@ header .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:
 header h1{font-size:clamp(40px,7vw,72px);letter-spacing:-.02em}
 .role{font-size:clamp(18px,2.2vw,22px);margin:16px 0 20px;color:#dfe6ff}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.tags span{border:1px solid #ffffff55;border-radius:99px;padding:4px 12px;font-size:14px}
+.tags>span{border:1px solid #ffffff55;border-radius:99px;padding:4px 12px;font-size:14px}
 .contact{display:flex;flex-wrap:wrap;gap:10px}
 .contact button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#0b1a5c;cursor:pointer}
 .contact button.alt{background:transparent;color:#fff;border:1px solid #ffffff88}
@@ -59,7 +59,7 @@ header h1{font-size:clamp(40px,7vw,72px);letter-spacing:-.02em}
 .card .k{font-size:14px;color:var(--co2);font-weight:600;margin-bottom:6px}
 .card ul{margin:10px 0 0;padding-left:20px}
 .skills{display:flex;flex-wrap:wrap;gap:10px}
-.skills span{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:500}
+.skills>span{background:var(--pale);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:500}
 .ai{background:#0b1a5c;color:#eef1fb}
 .ai h2,.ai h3{color:#fff}
 .ai .card{background:#13256f;border-color:#2c43a3;color:#e3e9ff}
@@ -298,7 +298,7 @@ body.op-on .w{cursor:crosshair}
   // Envuelve cada palabra en <span class="w"> (solo la primera vez)
   function wrap(){
     if(wrapped)return;wrapped=true;
-    const skip=n=>n.closest('script,style,nav,#stage,#op-ui,#op-pad,#op-meter,#op-toast,#op-help,#toast,canvas');
+    const skip=n=>n.closest('script,style,nav,#stage,#op-ui,#op-pad,#op-meter,#op-toast,#op-help,#toast,canvas')||/flex|grid/.test(getComputedStyle(n).display);
     const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.nodeValue.trim()&&!skip(t.parentElement)?1:2});
     const list=[];while(tw.nextNode())list.push(tw.currentNode);
     list.forEach(t=>{const f=document.createDocumentFragment();t.nodeValue.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p))f.append(p);else{const s=document.createElement('span');s.className='w';s.textContent=p;f.append(s)}});t.replaceWith(f)});
@@ -307,7 +307,7 @@ body.op-on .w{cursor:crosshair}
   // Plataformas: bordes superiores de bloques y de cada línea de palabras
   function collect(){
     const sy=scrollY,sx=scrollX;plats=[];
-    document.querySelectorAll('h1,h2,h3,p,li,.card,.skills span,.tags span,.stat div,.flow div,.job,.contact button,.contact a,#stage').forEach(el=>{
+    document.querySelectorAll('h1,h2,h3,p,li,.card,.skills>span,.tags>span,.stat div,.flow div,.job,.contact button,.contact a,#stage').forEach(el=>{
       if(el.closest('#op-ui,nav'))return;const r=el.getBoundingClientRect();if(r.width<20||r.height<8)return;
       plats.push({x:r.left+sx,y:r.top+sy,w:r.width})});
     plats.push({x:-1e4,y:document.documentElement.scrollHeight-4,w:3e4});
