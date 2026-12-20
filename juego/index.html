@@ -156,13 +156,13 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   [[-6,-2.8],[6,-2.8],[-6,2.8],[6,2.8],[-14,-17.2],[14,-17.2],[-14,17.2],[14,17.2]].forEach(([x,z])=>lamp(x,z));
 
   // camioneta: pickup compacta gris (dos puertas, caja abierta)
-  const truck=new THREE.Group();const GREY=0x8e949b;
-  const body=at(box(1.9,.7,4.4,GREY,{metalness:.55,roughness:.35}),0,.75,0);truck.add(body);
-  const cab=at(box(1.8,.75,1.9,GREY,{metalness:.55,roughness:.35}),0,1.45,.55);truck.add(cab);
+  const truck=new THREE.Group();const GREY=0xb3b8be;
+  const body=at(box(1.9,.7,4.4,GREY,{metalness:.25,roughness:.4}),0,.75,0);truck.add(body);
+  const cab=at(box(1.8,.75,1.9,GREY,{metalness:.25,roughness:.4}),0,1.45,.55);truck.add(cab);
   truck.add(at(box(1.82,.6,.08,0x1b2333,{roughness:.1}),0,1.5,1.52));const ws=truck.children[2];ws.rotation.x=-.35;
   [-.91,.91].forEach(x=>truck.add(at(box(.04,.45,1.2,0x1b2333,{roughness:.1}),x,1.5,.55)));
   truck.add(at(box(1.82,.08,.06,0x2b2f3a),0,1.13,-1.62));// borde de caja
-  [-.92,.92].forEach(x=>truck.add(at(box(.06,.35,2.1,GREY,{metalness:.55,roughness:.35}),x,1.27,-1.2)));
+  [-.92,.92].forEach(x=>truck.add(at(box(.06,.35,2.1,GREY,{metalness:.25,roughness:.4}),x,1.27,-1.2)));
   truck.add(at(box(1.9,.2,.1,0x2b2f3a),0,.5,2.22));truck.add(at(box(1.9,.2,.1,0x2b2f3a),0,.5,-2.22));
   [-.62,.62].forEach(x=>{truck.add(at(box(.4,.14,.05,0xfff6cc,{emissive:0x665500}),x,.85,2.21));truck.add(at(box(.3,.14,.05,0xc0392b,{emissive:0x400000}),x*1.15,.85,-2.21))});
   const wheels=[];[[-.95,1.35],[.95,1.35],[-.95,-1.35],[.95,-1.35]].forEach(([x,z])=>{const w=cyl(.42,.42,.3,0x15171c,14);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);truck.add(w);wheels.push(w);const hub=cyl(.2,.2,.32,0xc8ccd2,10);hub.rotation.z=Math.PI/2;hub.position.set(x,.42,z);truck.add(hub)});
@@ -180,7 +180,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
 
   // entrada
   const keys={};let joy={x:0,y:0},target=null;
-  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=true;target=null;if(k.startsWith('arrow'))e.preventDefault()}if(k==='e')toggleCar()});
+  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=true;target=null;if(k.startsWith('arrow'))e.preventDefault()}if(k==='e'&&!e.repeat)toggleCar()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
   const stick=$('stick'),knob=$('knob');let sid=null;
   const move=e=>{const b=stick.getBoundingClientRect();let x=e.clientX-b.left-60,y=e.clientY-b.top-60;const l=Math.hypot(x,y),m=45;if(l>m){x*=m/l;y*=m/l}knob.style.transform=`translate(${x}px,${y}px)`;joy={x:x/m,y:y/m};target=null};
@@ -188,8 +188,10 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   const end=()=>{sid=null;joy={x:0,y:0};knob.style.transform=''};stick.addEventListener('pointerup',end);stick.addEventListener('pointercancel',end);
   $('places').addEventListener('click',e=>{const b=e.target.closest('button');if(b)target=S[+b.dataset.i].spot.clone()});
   const carBtn=$('car');carBtn.onclick=()=>toggleCar();
+  let lastToggle=0;
   function toggleCar(){
-    if(driving){driving=false;truckSpeed=0;const side=new THREE.Vector3(-1.8,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);av.position.copy(truck.position).add(side);av.visible=true;carBtn.textContent='Subir a la camioneta (E)';}
+    const t=performance.now();if(t-lastToggle<400)return;lastToggle=t;
+    if(driving){driving=false;truckSpeed=0;const side=new THREE.Vector3(-1.8,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);av.position.copy(truck.position).add(side);av.visible=true;carBtn.textContent='Subir a la camioneta (E)';$('help').textContent='Movete con las flechas o W A S D · E para subir o bajar de la camioneta'}
     else if(av.position.distanceTo(truck.position)<3.4){driving=true;av.visible=false;carBtn.textContent='Bajar de la camioneta (E)';$('help').textContent='Manejá con las flechas o W A S D · E para bajar'}
   }
 
