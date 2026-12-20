@@ -46,6 +46,17 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
 #intro h2{font-size:clamp(34px,6vw,56px);margin-bottom:12px}
 #intro p{font-size:18px;color:#dfe6ff}
 #intro .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#pulp{position:absolute;inset:0;background:#0b1a5ccc;display:none;place-items:center;z-index:6;padding:16px}
+#pulp .pbox{background:#fff;color:#0b0d14;border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:100%;overflow:auto}
+#pulp h2{font-size:28px;margin-bottom:6px}
+#pulp .tank{height:22px;border-radius:99px;background:#eef2ff;border:2px solid #0b1a5c;overflow:hidden;margin:12px 0}
+#pFill{height:100%;width:0;background:linear-gradient(90deg,#c9b38a,#e9dcc0);transition:width .3s}
+#pSteps{display:grid;gap:8px}
+#pSteps button{background:#eef2ff;color:#0b1a5c;border:1px solid #d5dcf5;text-align:left;font-weight:500}
+#pSteps button.ok{background:#d6f5df;border-color:#3fae6a}
+#pSteps button.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#pMsg{min-height:24px;font-weight:600;color:#1240e0}
 #win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#ffd84a;color:#0b1a5c;border-radius:16px;padding:22px;text-align:center;max-width:min(420px,90%);display:none;z-index:4}
 #win h2{font-size:28px;margin-bottom:8px}
 @media(max-width:700px){#places{top:auto;bottom:160px;flex-direction:row;flex-wrap:wrap;right:16px}#places button{flex:1 1 30%;font-size:13px;padding:0 8px}#panel{top:auto;bottom:16px;max-height:52%}}
@@ -65,6 +76,12 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   <div id="help">Movete con las flechas o W A S D · E para subir o bajar · clic derecho y arrastrá para girar</div>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
   <div id="win" role="status"><h2>¡Recorriste todo!</h2><p>Ya conocés mi casa, mi trabajo y lo que estudio. Si te gustó, escribime a emilianodavila11@gmail.com.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="b" id="pdfLink" href="../?print=1" style="background:#0b1a5c;color:#fff">Descargar mi CV en PDF</a><button class="ghost" style="color:#0b1a5c;border-color:#0b1a5c;background:transparent" id="winClose">Seguir paseando</button></div></div>
+  <div id="pulp" role="dialog" aria-label="Juego de la pasta"><div class="pbox">
+    <h2 id="pTitle">Prepará la pasta</h2><p id="pDesc">Tocá los pasos en el orden correcto, como en la planta (versión simplificada).</p>
+    <div class="tank"><div id="pFill"></div></div><p id="pMsg" role="status"></p><div id="pSteps"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="pAgain">Jugar de nuevo</button><button class="ghost" style="color:#0b1a5c;border-color:#0b1a5c;background:transparent" id="pClose">Cerrar</button></div>
+  </div></div>
+  <button class="ghost" id="dayBtn" style="position:absolute;right:max(16px,3vw);bottom:16px">Noche</button>
   <div id="intro">
     <div class="box">
       <h2>Bienvenido a mi barrio</h2>
@@ -80,7 +97,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   const $=id=>document.getElementById(id);
   const S=[
     {id:'casa',name:'Mi casa',k:'Pando, Canelones',pos:[-9,-10],html:`<p>Acá vivo, en Pando, Canelones.</p><p>Operario industrial con casi 4 años de experiencia, estudiante de Mecatrónica y alguien que usa la inteligencia artificial para crear y resolver.</p><p style="font-size:18px"><b>emilianodavila11@gmail.com</b></p><button class="btn" id="copyMail">Copiar mail</button><p style="margin-top:10px">Libreta E, G2, H. Carné de salud vigente.</p>`},
-    {id:'fabrica',name:'Fábrica Softys',k:'Experiencia · ene 2023 – hoy',pos:[9,-10],html:`<ul><li>Preparación de pasta para la máquina de papel.</li><li>Operario de molasa y PRP4.</li><li>Ayudante de caldera.</li><li>Conversión: prensa y línea 30 (2023 – 2024).</li><li>Turnos rotativos de mañana, tarde y noche, con normas de seguridad.</li></ul><p style="color:#4a5168;font-size:14px">Referencias a pedido.</p>`},
+    {id:'fabrica',name:'Fábrica Softys',k:'Experiencia · ene 2023 – hoy',pos:[9,-10],html:`<button class="btn" id="pulpBtn" style="margin-bottom:10px">Jugar: preparar la pasta</button><ul><li>Preparación de pasta para la máquina de papel.</li><li>Operario de molasa y PRP4.</li><li>Ayudante de caldera.</li><li>Conversión: prensa y línea 30 (2023 – 2024).</li><li>Turnos rotativos de mañana, tarde y noche, con normas de seguridad.</li></ul><p style="color:#4a5168;font-size:14px">Referencias a pedido.</p>`},
     {id:'uni',name:'Universidad LATU / UTU',k:'Formación',pos:[-9,10],html:`<p><b>Bachillerato Técnico Profesional</b>, Operador Industrial en Mecatrónica. LATU / UTU, en curso desde abril 2026.</p><p><b>Bootcamp de Java</b>, en curso.</p><p><b>Reparación de PC y equipos móviles Ceibal</b>, Red Qualitas · INEFOP, mayo – agosto 2019.</p><p><b>Tester de software</b>, INEFOP, abril – septiembre 2018.</p>`},
     {id:'ia',name:'Laboratorio de IA',k:'Lo que hago con inteligencia artificial',pos:[9,10],html:`<p><b>Estado Abierto:</b> sitio de Centra Labs que muestra en qué gasta el Estado uruguayo y qué compra cada intendencia. Código abierto.</p><p><b>Mesa de trading:</b> app personal hecha con IA para seguir precios de criptomonedas y ordenar mi estrategia.</p><p><b>Velvet Street:</b> mi tienda online; con IA armé marca, logo, textos e imágenes.</p><p><b>Cómo las uso:</b> Claude para construir y planificar, ChatGPT para imagen y diseño, Gemini como segunda opinión. Reviso todo antes de usarlo.</p><p style="color:#4a5168;font-size:14px">Esta ciudad la armé con ayuda de IA y Three.js.</p>`},
     {id:'taller',name:'Taller',k:'Habilidades',pos:[27,-6],html:`<div class="tags"><span>Operación de maquinaria industrial</span><span>Normas de seguridad</span><span>Inglés intermedio</span><span>Java</span><span>AutoCAD</span><span>Impresión 3D</span><span>CNC</span><span>Reparación de PC</span><span>Herramientas de IA</span></div>`}
@@ -89,7 +106,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   if(EN){
     document.documentElement.lang='en';
     const E={casa:['My home','Pando, Canelones',`<p>This is where I live, in Pando, Canelones.</p><p>Industrial operator with almost 4 years of experience, Mechatronics student, and someone who uses AI to build and solve problems.</p><p style="font-size:18px"><b>emilianodavila11@gmail.com</b></p><button class="btn" id="copyMail">Copy email</button><p style="margin-top:10px">Driver’s license E, G2, H. Valid health card.</p>`],
-      fabrica:['Softys factory','Experience · Jan 2023 – today',`<ul><li>Pulp preparation for the paper machine.</li><li>Molasa and PRP4 operator.</li><li>Boiler assistant.</li><li>Converting: press and line 30 (2023 – 2024).</li><li>Rotating morning, afternoon and night shifts, following safety rules.</li></ul><p style="color:#4a5168;font-size:14px">References available on request.</p>`],
+      fabrica:['Softys factory','Experience · Jan 2023 – today',`<button class="btn" id="pulpBtn" style="margin-bottom:10px">Play: prepare the pulp</button><ul><li>Pulp preparation for the paper machine.</li><li>Molasa and PRP4 operator.</li><li>Boiler assistant.</li><li>Converting: press and line 30 (2023 – 2024).</li><li>Rotating morning, afternoon and night shifts, following safety rules.</li></ul><p style="color:#4a5168;font-size:14px">References available on request.</p>`],
       uni:['LATU / UTU school','Education',`<p><b>Technical Professional High School Degree</b>, Industrial Operator in Mechatronics. LATU / UTU, in progress since April 2026.</p><p><b>Java bootcamp</b>, in progress.</p><p><b>PC and Ceibal mobile device repair</b>, Red Qualitas · INEFOP, May – August 2019.</p><p><b>Software tester</b>, INEFOP, April – September 2018.</p>`],
       ia:['AI lab','What I do with artificial intelligence',`<p><b>Estado Abierto:</b> a Centra Labs website that shows what the Uruguayan State spends on and what each local government buys. Open source.</p><p><b>Trading desk:</b> a personal app I built with AI to follow crypto prices and organize my strategy.</p><p><b>Velvet Street:</b> my online store; with AI I built the brand, logo, copy and images.</p><p><b>How I use them:</b> Claude to build and plan, ChatGPT for images and design, Gemini as a second opinion. I review everything before using it.</p><p style="color:#4a5168;font-size:14px">I built this city with AI and Three.js.</p>`],
       taller:['Workshop','Skills',`<div class="tags"><span>Industrial machine operation</span><span>Safety rules</span><span>Intermediate English</span><span>Java</span><span>AutoCAD</span><span>3D printing</span><span>CNC</span><span>PC repair</span><span>AI tools</span></div>`]};
@@ -105,7 +122,18 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   $('places').innerHTML=S.map((s,i)=>`<button data-i="${i}" id="go-${s.id}">${s.name}</button>`).join('');
   $('close').onclick=()=>{panel.classList.remove('on');open=null};
   $('winClose').onclick=()=>{$('win').style.display='none'};
-  panel.addEventListener('click',async e=>{if(e.target.id==='copyMail'){try{await navigator.clipboard.writeText('emilianodavila11@gmail.com');e.target.textContent=L('Copiado','Copied')}catch(_){e.target.textContent='emilianodavila11@gmail.com'}}});
+  const STEPS=EN?['Load cellulose bales onto the conveyor','Add water to the pulper','Break down the fiber in the pulper','Screen and clean the pulp','Refine the fiber','Send the pulp to the paper machine']:['Cargar los fardos de celulosa en la cinta','Agregar agua al pulper','Desintegrar la fibra en el pulper','Depurar y limpiar la pasta','Refinar la fibra','Mandar la pasta a la máquina de papel'];
+  const FAILS=EN?['Oops, that clogs the pump','Not yet, the supervisor is watching','That would make bad paper']:['Uy, así se tapa la bomba','Todavía no, el supervisor está mirando','Así sale un papel feo'];
+  let pNext=0,pErr=0,pT0=0;
+  function pulpStart(){pNext=0;pErr=0;pT0=performance.now();$('pFill').style.width='0';$('pMsg').textContent='';
+    const order=STEPS.map((t,i)=>i).sort(()=>Math.random()-.5);$('pSteps').innerHTML=order.map(i=>`<button data-i="${i}">${STEPS[i]}</button>`).join('');$('pulp').style.display='grid'}
+  $('pSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('ok'))return;const i=+b.dataset.i;
+    if(i===pNext){b.classList.add('ok');pNext++;$('pFill').style.width=(pNext/STEPS.length*100)+'%';$('pMsg').textContent='';
+      if(pNext===STEPS.length){const t=((performance.now()-pT0)/1000).toFixed(1);$('pMsg').textContent=L(`¡Pasta lista en ${t} s con ${pErr} errores! Así es mi trabajo, todos los días.`,`Pulp ready in ${t} s with ${pErr} mistakes! That’s my job, every day.`)}}
+    else{pErr++;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');$('pMsg').textContent=FAILS[pErr%FAILS.length]}});
+  $('pAgain').onclick=pulpStart;$('pClose').onclick=()=>{$('pulp').style.display='none'};
+  if(EN){$('pTitle').textContent='Prepare the pulp';$('pDesc').textContent='Tap the steps in the right order, like at the plant (simplified version).';$('pAgain').textContent='Play again';$('pClose').textContent='Close'}
+  panel.addEventListener('click',async e=>{if(e.target.id==='pulpBtn'){pulpStart();return}if(e.target.id==='copyMail'){try{await navigator.clipboard.writeText('emilianodavila11@gmail.com');e.target.textContent=L('Copiado','Copied')}catch(_){e.target.textContent='emilianodavila11@gmail.com'}}});
   if(!window.THREE){$('help').textContent=L('No se pudo cargar la ciudad. Usá el CV clásico.','The city could not load. Use the classic CV.');return}
 
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -130,7 +158,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   dashes(-32,0,32,0);dashes(0,-22,0,22);dashes(-22,-20,22,-20);dashes(-22,20,22,20);dashes(-20,-22,-20,22);dashes(20,-22,20,22);
   const ROADS=[{x:0,z:0,w:64,d:4.4},{x:0,z:0,w:4.4,d:44},{x:0,z:-20,w:44,d:4.4},{x:0,z:20,w:44,d:4.4},{x:-20,z:0,w:4.4,d:44},{x:20,z:0,w:4.4,d:44}];
 
-  const label=t=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(4,14,504,100,24):g.rect(4,14,504,100);g.fill();g.fillStyle='#0b1a5c';g.font='600 44px "Space Grotesk", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,66);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(5,1.25,1);s.renderOrder=9;return s};
+  const label=(t,sub)=>{const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d');g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(4,8,504,176,26):g.rect(4,8,504,176);g.fill();g.fillStyle='#0b1a5c';g.textAlign='center';g.textBaseline='middle';g.font='600 46px "Space Grotesk", sans-serif';g.fillText(t,256,66);g.fillStyle='#1240e0';g.font='500 34px Inter, sans-serif';g.fillText(sub,256,132);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(5.2,1.95,1);s.renderOrder=9;return s};
 
   const solids=[];// {x,z,r} para choques
   const B={
@@ -152,7 +180,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   S.forEach(s=>{const g=new THREE.Group();const [x,z]=s.pos;g.position.set(x,0,z);
     // mirar a la calle más cercana
     if(s.id==='taller')g.rotation.y=0;else g.rotation.y=z<0?0:Math.PI;
-    B[s.id](g);const lb=label(s.name);lb.position.set(0,s.id==='fabrica'?8.6:6.2,0);g.add(lb);scene.add(g);s.g=g;
+    B[s.id](g);const SUB={casa:L('Contacto','Contact'),fabrica:L('Mi trabajo · Experiencia','My job · Experience'),uni:L('Estudios · Formación','Studies · Education'),ia:L('Proyectos con IA','AI projects'),taller:L('Habilidades','Skills')};const lb=label(s.name,SUB[s.id]);lb.position.set(0,s.id==='fabrica'?9:6.6,0);g.add(lb);scene.add(g);s.g=g;
     const front=new THREE.Vector3(0,0,s.id==='uni'?5.2:4.6).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);
     s.spot=new THREE.Vector3(x,0,z).add(front);
     const pad=new THREE.Mesh(new THREE.CircleGeometry(2.2,28),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18}));pad.rotation.x=-Math.PI/2;pad.position.set(s.spot.x,.04,s.spot.z);scene.add(pad);s.pad=pad;
@@ -171,6 +199,15 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   const lamp=(x,z)=>{scene.add(at(cyl(.07,.09,3.2,0x3b3f48,6),x,1.6,z));scene.add(at(box(.5,.18,.3,0xfff3a0,{emissive:0x554400}),x,3.25,z))};
   [[-6,-2.8],[6,-2.8],[-6,2.8],[6,2.8],[-14,-17.2],[14,-17.2],[-14,17.2],[14,17.2]].forEach(([x,z])=>lamp(x,z));
 
+  // día y noche
+  const hemi=scene.children.find(o=>o.isHemisphereLight);const lampLights=[];const winMats=[];
+  scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0x9fd3ff)winMats.push(o.material)});
+  [[-6,-2.8],[6,-2.8],[-6,2.8],[6,2.8],[-14,-17.2],[14,-17.2],[-14,17.2],[14,17.2]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffd88a,0,12,1.6);l.position.set(x,3,z);scene.add(l);lampLights.push(l)});
+  let night=false;
+  function setNight(n){night=n;scene.background.set(n?0x0b1433:0x8ec5ff);scene.fog.color.set(n?0x0b1433:0x8ec5ff);hemi.intensity=n?.28:.75;sun.intensity=n?.18:.95;sun.color.set(n?0x9fb4ff:0xfff4dd);
+    lampLights.forEach(l=>l.intensity=n?1.6:0);winMats.forEach(m=>{m.emissive=new THREE.Color(n?0xffd27a:0x000000);m.emissiveIntensity=n?.9:0});
+    $('dayBtn').textContent=n?L('Día','Day'):L('Noche','Night')}
+  $('dayBtn').onclick=()=>setNight(!night);
   // camioneta: pickup compacta gris (dos puertas, caja abierta)
   const truck=new THREE.Group();const GREY=0xb3b8be;
   const body=at(box(1.9,.7,4.4,GREY,{metalness:.25,roughness:.4}),0,.75,0);truck.add(body);
@@ -257,6 +294,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
     renderer.render(scene,cam);requestAnimationFrame(step);
   }
   function start(){if(running)return;running=true;fit();last=performance.now();requestAnimationFrame(step)}
+  {const h=new Date().getHours();setNight(h>=20||h<7)}
   $('play').onclick=()=>{$('intro').style.display='none';start()};
   fit();cam.position.copy(av.position).add(camWalk);cam.lookAt(av.position);renderer.render(scene,cam);
 })();
