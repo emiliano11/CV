@@ -75,6 +75,7 @@ header h1{font-size:clamp(40px,7vw,72px);letter-spacing:-.02em}
 .ai h2,.ai h3{color:#fff}
 .ai .card{background:#13256f;border-color:#2c43a3;color:#e3e9ff}
 .ai .card .k{color:var(--hi)}
+.card a.go{display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--hi);color:#0b1a5c;font-weight:600;text-decoration:none}.card a.go:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;margin-top:28px;counter-reset:f}
 .flow div{padding:16px 18px 16px 0;border-top:3px solid var(--hi)}
 .flow div::before{counter-increment:f;content:"Paso " counter(f);display:block;font-size:13px;color:var(--hi);margin-bottom:4px}
@@ -173,6 +174,7 @@ header::after{content:"emilianodavila11@gmail.com · Pando, Canelones";display:b
     <h2>Lo que hago con inteligencia artificial</h2>
     <p class="lead" style="max-width:62ch">Me estoy adaptando al cambio: uso la IA como compañera de trabajo para aprender, planificar y construir cosas que antes necesitaban un equipo.</p>
     <div class="cards" style="margin-top:28px">
+      <div class="card"><div class="k">Mi marca</div><h3>Centra Labs</h3><p>Mi marca para proyectos hechos con inteligencia artificial. El primero es Estado Abierto.</p><a class="go" id="centraLink" href="#" target="_blank" rel="noopener" hidden>Visitar Centra Labs</a></div>
       <div class="card"><div class="k">Sitio web de datos públicos</div><h3>Estado Abierto</h3><p>Proyecto de Centra Labs: páginas que muestran en qué gasta el Estado uruguayo y qué compra cada intendencia, con un mapa por departamento. Es de código abierto y aclara que los recuentos los lleva una IA.</p></div>
       <div class="card"><div class="k">Herramienta personal</div><h3>Mesa de trading</h3><p>Una app que hice con IA para seguir precios de criptomonedas y ordenar mi estrategia antes de operar.</p></div>
       <div class="card"><div class="k">Comercio electrónico</div><h3>Velvet Street</h3><p>Mi tienda online de medias y ropa interior en Shopify. Con IA armé la marca, el logo, los textos, las imágenes de producto y las políticas de la tienda.</p></div>
@@ -299,7 +301,7 @@ header::after{content:"emilianodavila11@gmail.com · Pando, Canelones";display:b
 'Inglés intermedio':'Intermediate English','Impresión 3D':'3D printing','Reparación de PC':'PC repair','Herramientas de IA':'AI tools',
 'Lo que hago con inteligencia artificial':'What I do with artificial intelligence',
 'Me estoy adaptando al cambio: uso la IA como compañera de trabajo para aprender, planificar y construir cosas que antes necesitaban un equipo.':'I am adapting to change: I use AI as a work partner to learn, plan and build things that used to need a whole team.',
-'Sitio web de datos públicos':'Public data website','Proyecto de Centra Labs: páginas que muestran en qué gasta el Estado uruguayo y qué compra cada intendencia, con un mapa por departamento. Es de código abierto y aclara que los recuentos los lleva una IA.':'A Centra Labs project: pages that show what the Uruguayan State spends on and what each local government buys, with a map by department. It is open source and states that the counts are kept by an AI.',
+'Mi marca':'My brand','Mi marca para proyectos hechos con inteligencia artificial. El primero es Estado Abierto.':'My brand for projects built with artificial intelligence. The first one is Estado Abierto.','Visitar Centra Labs':'Visit Centra Labs','Sitio web de datos públicos':'Public data website','Proyecto de Centra Labs: páginas que muestran en qué gasta el Estado uruguayo y qué compra cada intendencia, con un mapa por departamento. Es de código abierto y aclara que los recuentos los lleva una IA.':'A Centra Labs project: pages that show what the Uruguayan State spends on and what each local government buys, with a map by department. It is open source and states that the counts are kept by an AI.',
 'Herramienta personal':'Personal tool','Una app que hice con IA para seguir precios de criptomonedas y ordenar mi estrategia antes de operar.':'An app I built with AI to follow cryptocurrency prices and organize my strategy before trading.',
 'Comercio electrónico':'E-commerce','Mi tienda online de medias y ropa interior en Shopify. Con IA armé la marca, el logo, los textos, las imágenes de producto y las políticas de la tienda.':'My online store for socks and underwear on Shopify. With AI I built the brand, logo, copy, product images and store policies.',
 'Cómo trabajo con IA':'How I work with AI','Construir y planificar':'Build and plan','Páginas web, apps, organización de proyectos y de mi semana de turnos.':'Websites, apps, project planning and my weekly shift schedule.',
@@ -316,6 +318,9 @@ header::after{content:"emilianodavila11@gmail.com · Pando, Canelones";display:b
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
     document.title='Emiliano Dávila CV';
   }
+  // Dirección de la página de Centra Labs: cuando esté publicada, ponerla acá y el botón aparece solo
+  const CENTRA_URL='';
+  const cl=document.getElementById('centraLink');if(cl&&CENTRA_URL){cl.href=CENTRA_URL;cl.hidden=false}
   const pdf=document.getElementById('pdfBtn');if(pdf)pdf.addEventListener('click',()=>{try{window.print()}catch(e){}});
   if(q.get('print')==='1')setTimeout(()=>{try{window.print()}catch(e){}},900);
 })();
