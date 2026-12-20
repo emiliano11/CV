@@ -306,8 +306,8 @@ header::after{content:"emilianodavila11@gmail.com · Pando, Canelones";display:b
 'Imagen y diseño':'Images and design','Logos, imágenes y piezas visuales para redes y para la tienda.':'Logos, images and visuals for social media and the store.','Segunda opinión':'Second opinion','Contrasto ideas y respuestas entre herramientas antes de decidir.':'I compare ideas and answers across tools before deciding.',
 'Defino el problema':'I define the problem','Qué necesito y para quién.':'What I need and for whom.','Le pido a la IA':'I ask the AI','Con contexto claro y ejemplos.':'With clear context and examples.','Reviso y corrijo':'I review and fix','No uso nada sin entenderlo.':'I never use anything I don’t understand.','Lo pongo a andar':'I put it to work','Pruebo, ajusto y sigo aprendiendo.':'I test, adjust and keep learning.',
 'Esta página la armé con ayuda de inteligencia artificial y la figura 3D está hecha con Three.js. Eso también forma parte de lo que sé hacer.':'I built this page with the help of artificial intelligence, and the 3D figure is made with Three.js. That is also part of what I can do.',
-'Flechas para moverte · arriba para saltar · X para martillar · o hacé clic en una palabra':'Arrows to move · up to jump · X to hammer · or click any word',
-'Arreglar con cinta':'Fix with tape','Guardar al operario':'Put the operator away','Soltar al operario':'Release the operator','Paf':'Bam'
+'Flechas para moverte · empujá contra una caja para treparla · C tira la cinta · X martilla':'Arrows to move · push into a box to climb it · C throws the tape · X hammers',
+'Arreglar con cinta':'Fix with tape','Guardar al operario':'Put the operator away','Soltar al operario':'Release the operator','Paf':'Bam','Cinta':'Tape'
     };
     const apply=()=>{const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('script,style')?2:1});
     const list=[];while(tw.nextNode())list.push(tw.currentNode);
@@ -355,9 +355,9 @@ body.op-on .w{cursor:crosshair}
 </style>
 <canvas id="op-canvas" aria-hidden="true"></canvas>
 <div id="op-meter" role="status">Días sin accidentes: 0</div>
-<div id="op-help">Flechas para moverte · arriba para saltar · X para martillar · o hacé clic en una palabra</div>
+<div id="op-help">Flechas para moverte · empujá contra una caja para treparla · C tira la cinta · X martilla</div>
 <div id="op-pad" aria-label="Controles del operario">
-  <div id="op-stick" aria-label="Palanca para mover al operario"><div id="op-knob"></div></div><button id="op-h" aria-label="Martillar">Paf</button>
+  <div id="op-stick" aria-label="Palanca para mover al operario"><div id="op-knob"></div></div><button id="op-h" aria-label="Martillar">Paf</button><button id="op-c" aria-label="Tirar la cinta para pegarse arriba">Cinta</button>
 </div>
 <div id="op-ui">
   <button id="op-fix" class="hidden">Arreglar con cinta</button>
@@ -375,8 +375,9 @@ body.op-on .w{cursor:crosshair}
   const EXC=EN?['It was like this when I got here','Preventive maintenance','I didn’t touch that','Leaving it better than I found it','The wind did it','Quality control']:['Estaba así cuando llegué','Es mantenimiento preventivo','Eso no lo toqué yo','Lo dejo mejor de lo que estaba','Fue el viento','Control de calidad'];
   const meterText=()=>L('Días sin accidentes: ','Days without accidents: ')+days+(broken?L(' · Destrozo: ',' · Damage: ')+Math.round(broken/words.length*100)+'%':'');
   const talk=t=>{bubble={t,life:2.2}};
-  const P={x:0,y:0,vx:0,vy:0,w:24,h:36,ground:false,face:1,swing:0,step:0};
-  const keys={},pad={l:0,r:0,j:0};
+  const P={x:0,y:0,vx:0,vy:0,w:24,h:36,ground:false,face:1,swing:0,step:0,cl:null,zip:null};let saidGrip=0;
+  const GRIP=EN?['Suction gloves, certified','Safety harness? Never heard of it','Climbing is part of the job']:['Guantes con ventosa, homologados','¿Arnés? No me lo dieron','Trepar también es mi trabajo'];
+  const keys={},pad={l:0,r:0,j:0,d:0};
   const say=t=>{toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),2600)};
 
   // Envuelve cada palabra en <span class="w"> (solo la primera vez)
@@ -393,8 +394,8 @@ body.op-on .w{cursor:crosshair}
     const sy=scrollY,sx=scrollX;plats=[];
     document.querySelectorAll('h1,h2,h3,p,li,.card,.skills>span,.tags>span,.stat div,.flow div,.job,.contact button,.contact a,#stage').forEach(el=>{
       if(el.closest('#op-ui,nav'))return;const r=el.getBoundingClientRect();if(r.width<20||r.height<8)return;
-      plats.push({x:r.left+sx,y:r.top+sy,w:r.width,el})});
-    plats.push({x:-1e4,y:document.documentElement.scrollHeight-4,w:3e4});
+      plats.push({x:r.left+sx,y:r.top+sy,w:r.width,h:r.height,el})});
+    plats.push({x:-1e4,y:document.documentElement.scrollHeight-4,w:3e4,h:0});
   }
   function fit(){const d=Math.min(devicePixelRatio,2);cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);ctx.imageSmoothingEnabled=false}
 
@@ -403,12 +404,16 @@ body.op-on .w{cursor:crosshair}
   const COL={Y:'#ffd84a',S:'#d9a37a',K:'#0b0d14',O:'#ff8a3d',W:'#eef1fb',B:'#1c2b6b',D:'#2b2f3a'};
   function drawP(sx,sy){
     const px=3,legs=P.ground&&Math.abs(P.vx)>20?Math.floor(P.step)%2:0;
-    ctx.save();ctx.translate(sx+P.w/2,sy);ctx.scale(P.face,1);ctx.translate(-18,0);
+    if(P.zip){ctx.save();ctx.strokeStyle='#b8bcc6';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(sx+P.w/2,sy+10);ctx.lineTo(P.zip.ax-scrollX,P.zip.ay-scrollY);ctx.stroke();ctx.fillStyle='#b8bcc6';ctx.fillRect(P.zip.ax-scrollX-9,P.zip.ay-scrollY-2,18,6);ctx.restore()}
+    const up=P.cl&&P.cl.s==='u';
+    ctx.save();ctx.translate(sx+P.w/2,sy);if(up){ctx.translate(0,P.h);ctx.scale(P.face,-1)}else ctx.scale(P.face,1);ctx.translate(-18,0);
     SPR.forEach((row,j)=>{[...row].forEach((c,i)=>{if(c==='.')return;let y=j;if(legs&&j>=11&&i<6)y-=1;ctx.fillStyle=COL[c];ctx.fillRect(i*px,y*px-6,px,px)})});
     // martillo
     const a=P.swing>0?(-1.2+ (1-P.swing/14)*2.4):-.6;
     ctx.translate(30,18);ctx.rotate(a);ctx.fillStyle='#8a5a2b';ctx.fillRect(-2,-20,4,20);ctx.fillStyle='#6b7280';ctx.fillRect(-7,-26,14,8);
     ctx.restore();
+    if(P.cl){ctx.save();ctx.fillStyle='#9aa3b5';ctx.strokeStyle='#0b1a5c';ctx.lineWidth=1.5;const cup=(x,y)=>{ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();ctx.stroke()};
+      if(up){cup(sx+4,sy+1);cup(sx+P.w-4,sy+1)}else{const wx=P.cl.s==='L'?sx+P.w+2:sx-2;cup(wx,sy+8);cup(wx,sy+P.h-4)}ctx.restore()}
   }
 
   function hit(x,y,w,h,power){
@@ -452,15 +457,32 @@ body.op-on .w{cursor:crosshair}
 
   function step(now){
     const dt=Math.min((now-last)/1000,.033);last=now;
-    const L=keys.arrowleft||keys.a||pad.l,R=keys.arrowright||keys.d||pad.r;
+    const L=keys.arrowleft||keys.a||pad.l,R=keys.arrowright||keys.d||pad.r,U=keys.arrowup||keys.w||keys[' ']||pad.j,D=keys.arrowdown||keys.s||pad.d;
+    const ox=P.x,oy=P.y;let landed=null;
+    if(P.zip){const z=P.zip,dx=z.ax-(P.x+P.w/2),dy=z.ay-P.y,l=Math.hypot(dx,dy);
+      if(l<14){P.zip=null;P.cl={s:'u',b:z.b};P.x=z.ax-P.w/2;P.y=z.b.y+z.b.h;P.vx=P.vy=0}else{const v=Math.min(780,l/dt);P.x+=dx/l*v*dt;P.y+=dy/l*v*dt}
+      P.ground=false;
+    }else if(P.cl){const b=P.cl.b;P.step+=dt*8;
+      if(P.cl.s==='u'){P.vx=((R?1:0)-(L?1:0))*150;if(P.vx)P.face=P.vx>0?1:-1;P.x+=P.vx*dt;P.y=b.y+b.h;P.vy=0;
+        if(D||P.x+P.w<b.x+2||P.x>b.x+b.w-2){P.cl=null;P.vy=80}}
+      else{const left=P.cl.s==='L';P.face=left?1:-1;P.x=left?b.x-P.w:b.x+b.w;P.vy=(D?170:0)-(U?170:0);P.y+=P.vy*dt;
+        if((left&&L)||(!left&&R)){P.cl=null;P.vx=left?-240:240;P.vy=-430;P.face=-P.face}
+        else if(P.y+P.h<b.y+8){P.cl=null;P.y=b.y-P.h;P.x+=left?P.w*.7:-P.w*.7;P.vy=0;P.ground=true}
+        else if(P.y>b.y+b.h-6){P.cl=null}}
+    }else{
     P.vx=(R?1:0)-(L?1:0);P.vx*=220;if(P.vx)P.face=P.vx>0?1:-1;
-    if((keys.arrowup||keys.w||keys[' ']||pad.j)&&P.ground){P.vy=-560;P.ground=false}
+    if(U&&P.ground){P.vy=-560;P.ground=false}
     P.vy=Math.min(P.vy+1500*dt,900);
-    const oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;P.step+=dt*10;
+    P.x+=P.vx*dt;P.y+=P.vy*dt;P.step+=dt*10;
+    // pegarse a los costados de una caja
+    for(const b of plats){if(!b.el||b.h<22)continue;if(!(P.y+P.h>b.y+6&&P.y<b.y+b.h-6))continue;
+      if(R&&ox+P.w<=b.x+1&&P.x+P.w>b.x){P.cl={s:'L',b};break}
+      if(L&&ox>=b.x+b.w-1&&P.x<b.x+b.w){P.cl={s:'R',b};break}}
+    if(P.cl){P.x=P.cl.s==='L'?P.cl.b.x-P.w:P.cl.b.x+P.cl.b.w;P.vy=0;P.ground=false;if(!saidGrip++||Math.random()<.15)talk(GRIP[Math.floor(Math.random()*GRIP.length)])}
+    }
     P.x=Math.max(scrollX+4,Math.min(P.x,scrollX+document.documentElement.clientWidth-P.w-4));
-    P.ground=false;
-    let landed=null;
-    if(P.vy>=0)for(const p of plats){if(P.x+P.w>p.x+4&&P.x<p.x+p.w-4&&oy+P.h<=p.y+2&&P.y+P.h>=p.y){P.y=p.y-P.h;landed=P.vy;P.vy=0;P.ground=true;if(tut&&!gearBroken&&p.el&&p.el.id==='stage')breakGear(p);break}}
+    if(!P.cl&&!P.zip){P.ground=false;
+    if(P.vy>=0)for(const p of plats){if(P.x+P.w>p.x+4&&P.x<p.x+p.w-4&&oy+P.h<=p.y+2&&P.y+P.h>=p.y){P.y=p.y-P.h;landed=P.vy;P.vy=0;P.ground=true;if(tut&&!gearBroken&&p.el&&p.el.id==='stage')breakGear(p);break}}}
     if(P.swing>0){P.swing-=dt*60;if(P.swing<=7&&!P.hitDone){P.hitDone=1;const hx=P.face>0?P.x+P.w-4:P.x-36;hit(hx,P.y-10,40,P.h+16,P.face)}}
     // cámara: seguir al operario
     const syv=P.y-scrollY;if(syv>innerHeight*.7)scrollTo(scrollX,P.y-innerHeight*.7);else if(syv<innerHeight*.25&&scrollY>0)scrollTo(scrollX,Math.max(0,P.y-innerHeight*.25));
@@ -477,6 +499,11 @@ body.op-on .w{cursor:crosshair}
     raf=requestAnimationFrame(step);
   }
   function swing(){if(P.swing<=0){P.swing=14;P.hitDone=0}}
+  function tape(){if(P.zip)return;const cx=P.x+P.w/2,ix=cx+P.face*120,iy=P.y-200;let best=null,bd=1e9;
+    for(const b of plats){if(!b.el||b.h<8)continue;const by=b.y+b.h;if(by>P.y-20||P.y-by>380)continue;
+      const ax=Math.max(b.x+8,Math.min(ix,b.x+b.w-8)),d=Math.hypot(ax-ix,(by-iy)*.8);if(d<bd&&Math.hypot(ax-cx,by-P.y)<420){bd=d;best={b,ax,ay:by}}}
+    if(!best){talk(L('No hay de dónde agarrarse','Nothing to stick to up there'));return}
+    P.cl=null;P.ground=false;P.zip=best;}
 
   function start(t){
     if(on)return;on=true;document.body.classList.add('op-on');wrap();fit();collect();
@@ -484,20 +511,21 @@ body.op-on .w{cursor:crosshair}
     const st=document.getElementById('stage');
     if(t===true&&st){tut=true;const r=st.getBoundingClientRect();P.x=r.left+scrollX+r.width/2-P.w/2;P.y=Math.max(scrollY,r.top+scrollY-260)}
     meter.style.display='block';$('op-go').classList.add('hidden');$('op-stop').classList.remove('hidden');
-    last=performance.now();raf=requestAnimationFrame(step);meter.textContent=meterText();if(!tut)say(matchMedia('(pointer:coarse)').matches?L('Mové al operario con la palanca y rompé con Paf.','Move the operator with the stick and smash with Bam.'):L('Usá el martillo: cada palabra se puede romper.','Use the hammer: every word can be broken.'));
+    last=performance.now();raf=requestAnimationFrame(step);meter.textContent=meterText();if(!tut)say(matchMedia('(pointer:coarse)').matches?L('Mové al operario con la palanca, rompé con Paf y pegate arriba con Cinta.','Move with the stick, smash with Bam and stick to boxes with Tape.'):L('Usá el martillo, trepá las cajas empujando contra ellas y tirá la cinta con C.','Use the hammer, climb boxes by pushing into them and throw the tape with C.'));
   }
-  function stop(){on=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,innerWidth,innerHeight);document.body.classList.remove('op-on');meter.style.display='none';$('op-go').classList.remove('hidden');$('op-stop').classList.add('hidden')}
+  function stop(){on=false;P.cl=P.zip=null;cancelAnimationFrame(raf);ctx.clearRect(0,0,innerWidth,innerHeight);document.body.classList.remove('op-on');meter.style.display='none';$('op-go').classList.remove('hidden');$('op-stop').classList.add('hidden')}
 
   $('op-go').onclick=()=>start();
   addEventListener('load',()=>{if(new URLSearchParams(location.search).get('print')==='1')return;let seen=false;try{seen=sessionStorage.getItem('opTut')==='1';sessionStorage.setItem('opTut','1')}catch(e){}
     if(!seen&&scrollY<50)setTimeout(()=>start(true),1400)});$('op-stop').onclick=stop;$('op-fix').onclick=fixAll;
-  addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','a','d','w',' ','x','j'].includes(k)){e.preventDefault();keys[k]=true;if(k==='x'||k==='j')swing()}if(k==='escape')stop()});
+  addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s',' ','x','j','c','k'].includes(k)){e.preventDefault();if(!e.repeat&&(k==='c'||k==='k'))tape();keys[k]=true;if(k==='x'||k==='j')swing()}if(k==='escape')stop()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
     const st=$('op-stick'),kn=$('op-knob');let sp=null;
-  const mv=e=>{const b=st.getBoundingClientRect();let x=e.clientX-b.left-55,y=e.clientY-b.top-55;const l=Math.hypot(x,y),m=40;if(l>m){x*=m/l;y*=m/l}kn.style.transform=`translate(${x}px,${y}px)`;pad.l=x<-12?1:0;pad.r=x>12?1:0;pad.j=y<-24?1:0};
+  const mv=e=>{const b=st.getBoundingClientRect();let x=e.clientX-b.left-55,y=e.clientY-b.top-55;const l=Math.hypot(x,y),m=40;if(l>m){x*=m/l;y*=m/l}kn.style.transform=`translate(${x}px,${y}px)`;pad.l=x<-12?1:0;pad.r=x>12?1:0;pad.j=y<-24?1:0;pad.d=y>24?1:0};
   st.addEventListener('pointerdown',e=>{e.preventDefault();sp=e.pointerId;st.setPointerCapture(sp);mv(e)});st.addEventListener('pointermove',e=>{if(e.pointerId===sp)mv(e)});
-  ['pointerup','pointercancel'].forEach(ev=>st.addEventListener(ev,()=>{sp=null;pad.l=pad.r=pad.j=0;kn.style.transform=''}));
+  ['pointerup','pointercancel'].forEach(ev=>st.addEventListener(ev,()=>{sp=null;pad.l=pad.r=pad.j=pad.d=0;kn.style.transform=''}));
   $('op-h').addEventListener('pointerdown',e=>{e.preventDefault();swing()});
+  $('op-c').addEventListener('pointerdown',e=>{e.preventDefault();tape()});
   document.addEventListener('click',e=>{if(!on)return;const s=e.target.closest('.w');if(!s||s.dataset.b)return;e.preventDefault();const r=s.getBoundingClientRect();breakWord(s,r,r.left+scrollX,r.top+scrollY,0)},true);
   const ro=new ResizeObserver(()=>{if(on){fit();collect()}});ro.observe(document.body);
 })();
