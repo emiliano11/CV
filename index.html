@@ -75,7 +75,7 @@ header h1{font-size:clamp(40px,7vw,72px);letter-spacing:-.02em}
 .ai h2,.ai h3{color:#fff}
 .ai .card{background:#13256f;border-color:#2c43a3;color:#e3e9ff}
 .ai .card .k{color:var(--hi)}
-.card a.go{display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--hi);color:#0b1a5c;font-weight:600;text-decoration:none}.card a.go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.card a.go{display:inline-block;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--hi);color:#0b1a5c;font-weight:600;text-decoration:none}.card a.go[hidden]{display:none}.card a.go:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;margin-top:28px;counter-reset:f}
 .flow div{padding:16px 18px 16px 0;border-top:3px solid var(--hi)}
 .flow div::before{counter-increment:f;content:"Paso " counter(f);display:block;font-size:13px;color:var(--hi);margin-bottom:4px}
