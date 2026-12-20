@@ -492,5 +492,48 @@ body.op-on .w{cursor:crosshair}
 })();
 </script>
 
+<style>
+#cv-chat{position:fixed;right:16px;bottom:76px;z-index:55;width:min(380px,calc(100% - 32px));max-height:min(520px,70vh);display:none;flex-direction:column;background:#fff;color:#0b0d14;border:2px solid #0b1a5c;border-radius:16px;box-shadow:0 12px 40px #0005;overflow:hidden}
+#cv-chat.on{display:flex}
+#cv-chat header{background:#1240e0;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px}
+#cv-chat header b{font-family:"Space Grotesk",sans-serif;margin-right:auto}
+#cv-chat header button{min-height:36px;padding:0 10px;border-radius:8px;border:0;background:#ffffff26;color:#fff;cursor:pointer}
+#cv-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+#cv-log p{margin:0;padding:8px 12px;border-radius:12px;max-width:88%}
+#cv-log .yo{align-self:flex-end;background:#eef2ff}
+#cv-log .ia{align-self:flex-start;background:#fff8d6;border:1px solid #f0e2a0}
+#cv-form{display:flex;gap:8px;padding:10px;border-top:1px solid #d5dcf5}
+#cv-q{flex:1;font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border:1px solid #b8c3e8;border-radius:10px}
+#cv-form button{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#ffd84a;color:#0b1a5c;font:600 15px Inter,sans-serif;cursor:pointer}
+#cv-chat .hint{font-size:13px;color:#4a5168;padding:0 12px 10px}
+.contact .ask{display:none}
+.contact.chat-on .ask{display:inline-flex}
+@media print{#cv-chat{display:none!important}}
+</style>
+<section id="cv-chat" aria-label="Chat sobre el CV">
+  <header><b id="cv-title">Preguntale a mi CV</b><button id="cv-x">Cerrar</button></header>
+  <div id="cv-log" aria-live="polite"><p class="ia" id="cv-hello">Hola, respondo preguntas sobre la experiencia, los estudios y los proyectos de Emiliano.</p></div>
+  <form id="cv-form"><input id="cv-q" maxlength="300" autocomplete="off" placeholder="Ej.: ¿Qué hace en Softys?"><button id="cv-send">Enviar</button></form>
+  <div class="hint" id="cv-hint">Responde una IA con los datos de este CV.</div>
+</section>
+<script>
+(()=>{
+  // Cuando el Worker esté publicado, poné acá su dirección (termina en .workers.dev)
+  const CHAT_URL='';
+  if(!CHAT_URL)return;
+  const EN=document.documentElement.lang==='en',L=(a,b)=>EN?b:a,$=id=>document.getElementById(id);
+  const row=document.querySelector('.contact');
+  const b=document.createElement('button');b.className='alt ask';b.id='askBtn';b.textContent=L('Preguntale a mi CV (IA)','Ask my CV (AI)');row.appendChild(b);row.classList.add('chat-on');
+  if(EN){$('cv-title').textContent='Ask my CV';$('cv-x').textContent='Close';$('cv-hello').textContent='Hi, I answer questions about Emiliano’s experience, studies and projects.';$('cv-q').placeholder='E.g. What does he do at Softys?';$('cv-send').textContent='Send';$('cv-hint').textContent='An AI answers using the data on this CV.'}
+  const box=$('cv-chat'),log=$('cv-log');
+  b.onclick=()=>{box.classList.add('on');$('cv-q').focus()};$('cv-x').onclick=()=>box.classList.remove('on');
+  const add=(t,c)=>{const p=document.createElement('p');p.className=c;p.textContent=t;log.appendChild(p);log.scrollTop=log.scrollHeight;return p};
+  $('cv-form').addEventListener('submit',async e=>{e.preventDefault();const q=$('cv-q').value.trim();if(!q)return;$('cv-q').value='';add(q,'yo');const w=add('…','ia');$('cv-send').disabled=true;
+    try{const r=await fetch(CHAT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pregunta:q})});const d=await r.json();w.textContent=d.respuesta||d.error||L('No pude responder.','I could not answer.')}
+    catch(_){w.textContent=L('No pude conectarme. Probá de nuevo en un rato.','I could not connect. Please try again later.')}
+    $('cv-send').disabled=false});
+})();
+</script>
+
 </body>
 </html>
