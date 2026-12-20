@@ -99,7 +99,7 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-{
+(()=>{
   const S=[
     {id:'softys',name:'Fábrica Softys',k:'Experiencia · ene 2023 – hoy',color:0xe9eef8,html:`<p>Operario industrial con casi 4 años en Softys Pando, en Fabricación y Conversión.</p><ul><li>Preparación de pasta para la máquina de papel.</li><li>Operario de molasa y PRP4.</li><li>Ayudante de caldera.</li><li>Conversión: prensa y línea 30 (2023 – 2024).</li><li>Turnos rotativos y normas de seguridad.</li></ul><p style="color:#4a5168;font-size:14px">Referencias a pedido.</p>`},
     {id:'escuela',name:'Escuela LATU / UTU',k:'Formación',color:0xffd84a,html:`<p><b>Bachillerato Técnico Profesional</b>, Operador Industrial en Mecatrónica. LATU / UTU, en curso desde abril 2026.</p><p><b>Bootcamp de Java</b>, en curso.</p><p><b>Reparación de PC y equipos móviles Ceibal</b>, Red Qualitas · INEFOP, mayo – agosto 2019.</p><p><b>Tester de software</b>, INEFOP, abril – septiembre 2018. Diseño y registro de casos de prueba en equipo.</p>`},
@@ -174,8 +174,8 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
   const head=box(.55,.55,.55,0xd9a37a);head.position.y=1.98;av.add(head);
   const hat=cyl(.36,.4,.22,0xffd84a);hat.position.y=2.33;av.add(hat);const brim=cyl(.48,.48,.05,0xffd84a);brim.position.set(0,2.22,.06);av.add(brim);
   const eyeM=M(0x0b0d14);[-.12,.12].forEach(x=>{const e=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.02),eyeM);e.position.set(x,2.02,.28);av.add(e)});
-  const legL=box(.3,.8,.32,0x1c2b6b),legR=legL.clone();legL.position.set(-.2,.4,0);legR.position.set(.2,.4,0);
-  const armL=box(.2,.75,.24,0xff8a3d),armR=armL.clone();armL.position.set(-.52,1.25,0);armR.position.set(.52,1.25,0);
+  const legL=box(.3,.8,.32,0x1c2b6b),legR=box(.3,.8,.32,0x1c2b6b);legL.position.set(-.2,.4,0);legR.position.set(.2,.4,0);
+  const armL=box(.2,.75,.24,0xff8a3d),armR=box(.2,.75,.24,0xff8a3d);armL.position.set(-.52,1.25,0);armR.position.set(.52,1.25,0);
   [legL,legR,armL,armR].forEach(p=>{p.geometry.translate(0,-p.geometry.parameters.height/2+.0,0);});
   legL.position.y=legR.position.y=.8;armL.position.y=armR.position.y=1.65;
   av.add(legL,legR,armL,armR);
@@ -230,7 +230,7 @@ button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
   }
   function start(){if(running)return;running=true;fit();last=performance.now();requestAnimationFrame(step)}
   fit();renderer.render(scene,cam);
-}
+})();
 </script>
 </body>
 </html>
