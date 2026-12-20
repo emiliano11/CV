@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emiliano Dávila CV juego</title>
+<meta name="claude:search" content="Currículum interactivo en forma de juego 3D hecho con Three.js. Un avatar de operario industrial recorre un pequeño mundo con estaciones: fábrica, escuela, taller, laboratorio de IA y buzón de contacto; al acercarse se abre la información del CV. Incluye controles de teclado y joystick táctil, contador de estaciones visitadas y un botón para ver el CV clásico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--mut:light-dark(#4a5168,#a9b1c9);--pale:light-dark(#eef2ff,#121833);--line:light-dark(#d5dcf5,#24305e);--co:#1240e0;--co2:light-dark(#1240e0,#7c9bff);--hi:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+p{margin:0 0 10px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.btn{background:var(--hi);color:#0b1a5c}
+.ghost{background:#ffffff1f;color:#fff;border:1px solid #ffffff66}
+/* juego */
+#game{position:relative;height:100%;min-height:560px;background:linear-gradient(#1240e0,#0b1a5c);overflow:hidden;touch-action:none}
+#game canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:12px max(16px,3vw);color:#fff;pointer-events:none;flex-wrap:wrap}
+#hud h1{font-size:clamp(20px,3vw,28px);margin-right:auto}
+#hud .pill{background:#0b1a5ccc;border:1px solid #ffffff44;border-radius:99px;padding:6px 14px;font-size:14px}
+#hud button{pointer-events:auto;min-height:40px}
+#stations{position:absolute;left:max(16px,3vw);top:64px;display:flex;flex-direction:column;gap:6px}
+#stations button{min-height:40px;background:#0b1a5ccc;color:#fff;border:1px solid #ffffff44;text-align:left;font-weight:500;font-size:14px}
+#stations button.done{border-color:var(--hi)}
+#stations button.done::after{content:" ✓";color:var(--hi)}
+#panel{position:absolute;right:max(16px,3vw);top:64px;width:min(420px,calc(100% - 32px));max-height:calc(100% - 150px);overflow:auto;background:#fff;color:#0b0d14;border-radius:16px;padding:20px;box-shadow:0 12px 40px #0006;transform:translateY(12px);opacity:0;pointer-events:none;transition:.2s}
+#panel.on{transform:none;opacity:1;pointer-events:auto}
+#panel .k{color:#1240e0;font-weight:600;font-size:14px;margin-bottom:4px}
+#panel h2{font-size:26px;margin-bottom:10px}
+#panel ul{margin:6px 0 10px;padding-left:20px}
+#panel .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#panel .tags span{background:#eef2ff;border:1px solid #d5dcf5;border-radius:8px;padding:4px 10px;font-size:14px}
+#panel .close{position:absolute;top:10px;right:10px;min-height:36px;padding:0 12px;background:#eef2ff;color:#0b1a5c}
+#help{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:#dfe6ff;font-size:14px;background:#0b1a5ccc;padding:6px 14px;border-radius:99px;white-space:nowrap}
+#stick{position:absolute;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff55;display:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:var(--hi)}
+@media(pointer:coarse){#stick{display:block}#help{display:none}}
+#intro{position:absolute;inset:0;display:grid;place-items:center;background:#0b1a5ce6;color:#fff;padding:16px;z-index:5}
+#intro .box{max-width:560px}
+#intro h2{font-size:clamp(34px,6vw,56px);margin-bottom:12px}
+#intro p{font-size:18px;color:#dfe6ff}
+#intro .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--hi);color:#0b1a5c;border-radius:16px;padding:22px;text-align:center;max-width:min(420px,90%);display:none;z-index:4}
+#win h2{font-size:28px;margin-bottom:8px}
+@media(max-width:700px){#stations{top:auto;bottom:160px;flex-direction:row;flex-wrap:wrap;right:16px}#stations button{flex:1 1 30%;font-size:13px;padding:0 8px}#panel{top:auto;bottom:16px;max-height:55%}}
+/* clásico */
+#classic{display:none}
+#classic.on{display:block}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+.top{background:var(--co);color:#fff}
+.top h1{font-size:clamp(36px,6vw,60px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px}
+.card .k{font-size:14px;color:var(--co2);font-weight:600;margin-bottom:4px}
+.card ul{padding-left:20px;margin:8px 0 0}
+#classic h2{font-size:clamp(26px,3.5vw,36px);margin-bottom:18px}
+@media(prefers-reduced-motion:reduce){#panel{transition:none}}
+</style>
+</head>
+<body>
+<div id="game" aria-label="Mundo 3D del CV: un avatar recorre estaciones con la información de Emiliano">
+  <div id="hud">
+    <h1>Emiliano Dávila</h1>
+    <span class="pill" id="count">0 de 5 estaciones</span>
+    <a class="ghost" href="../" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;text-decoration:none;pointer-events:auto">Ver CV clásico</a>
+  </div>
+  <div id="stations" aria-label="Ir a una estación"></div>
+  <aside id="panel" aria-live="polite"><button class="close" id="close">Cerrar</button><div id="pbody"></div></aside>
+  <div id="help">Movete con las flechas o W A S D · acercate a cada estación</div>
+  <div id="stick" aria-hidden="true"><div id="knob"></div></div>
+  <div id="win" role="status"><h2>¡CV completo!</h2><p>Recorriste las 5 estaciones. Si te gustó lo que viste, escribime a emiliano­davila11@gmail.com.</p><button class="ghost" style="color:#0b1a5c;border-color:#0b1a5c" id="winClose">Seguir explorando</button></div>
+  <div id="intro">
+    <div class="box">
+      <h2>Hola, soy Emiliano</h2>
+      <p>Operario industrial en Softys, estudiante de Mecatrónica y alguien que usa la inteligencia artificial para crear. Recorré mi mundo para conocer mi CV.</p>
+      <div class="row"><button class="btn" id="play">Jugar</button><a class="ghost" href="../" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;text-decoration:none">Ver CV clásico</a></div>
+    </div>
+  </div>
+</div>
+
+<main id="classic">
+  <header class="band top"><div class="in">
+    <h1>Emiliano Dávila</h1>
+    <p style="font-size:19px;margin:12px 0 18px">Operario industrial en Softys · Estudiante de Mecatrónica · Uso la inteligencia artificial para crear y resolver</p>
+    <p>Pando, Canelones · emilianodavila11@gmail.com · Libreta E, G2, H · Carné de salud vigente</p>
+    <button class="btn" id="toGame" style="margin-top:12px">Volver al juego</button>
+  </div></header>
+  <div class="band"><div class="in" id="classicBody"></div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+  const S=[
+    {id:'softys',name:'Fábrica Softys',k:'Experiencia · ene 2023 – hoy',color:0xe9eef8,html:`<p>Operario industrial con casi 4 años en Softys Pando, en Fabricación y Conversión.</p><ul><li>Preparación de pasta para la máquina de papel.</li><li>Operario de molasa y PRP4.</li><li>Ayudante de caldera.</li><li>Conversión: prensa y línea 30 (2023 – 2024).</li><li>Turnos rotativos y normas de seguridad.</li></ul><p style="color:#4a5168;font-size:14px">Referencias a pedido.</p>`},
+    {id:'escuela',name:'Escuela LATU / UTU',k:'Formación',color:0xffd84a,html:`<p><b>Bachillerato Técnico Profesional</b>, Operador Industrial en Mecatrónica. LATU / UTU, en curso desde abril 2026.</p><p><b>Bootcamp de Java</b>, en curso.</p><p><b>Reparación de PC y equipos móviles Ceibal</b>, Red Qualitas · INEFOP, mayo – agosto 2019.</p><p><b>Tester de software</b>, INEFOP, abril – septiembre 2018. Diseño y registro de casos de prueba en equipo.</p>`},
+    {id:'taller',name:'Taller',k:'Habilidades',color:0xff8a3d,html:`<div class="tags"><span>Operación de maquinaria industrial</span><span>Normas de seguridad</span><span>Inglés intermedio</span><span>Java</span><span>AutoCAD</span><span>Impresión 3D</span><span>CNC</span><span>Reparación de PC</span><span>Herramientas de IA</span></div>`},
+    {id:'ia',name:'Laboratorio de IA',k:'Lo que hago con inteligencia artificial',color:0x7c9bff,html:`<p>Uso la IA como compañera de trabajo para aprender, planificar y construir.</p><p><b>Estado Abierto:</b> sitio de Centra Labs que muestra en qué gasta el Estado uruguayo y qué compra cada intendencia. Código abierto, con aviso de que los recuentos los lleva una IA.</p><p><b>Mesa de trading:</b> app personal hecha con IA para seguir precios de criptomonedas y ordenar mi estrategia antes de operar.</p><p><b>Velvet Street:</b> mi tienda online de medias y ropa interior; con IA armé marca, logo, textos, imágenes y políticas.</p><p><b>Cómo las uso:</b> Claude para construir y planificar, ChatGPT para imagen y diseño, Gemini como segunda opinión. Defino el problema, le pido a la IA con contexto, reviso todo y lo pongo a andar.</p><p style="color:#4a5168;font-size:14px">Este mismo juego lo armé con ayuda de IA y Three.js.</p>`},
+    {id:'buzon',name:'Buzón de contacto',k:'Contacto',color:0xe0115f,html:`<p>¿Te interesa mi perfil? Escribime:</p><p style="font-size:18px"><b>emilianodavila11@gmail.com</b></p><button class="btn" id="copyMail">Copiar mail</button><p style="margin-top:10px">Pando, Canelones. Libreta E, G2, H. Carné de salud vigente.</p>`}
+  ];
+
+  // CV clásico desde los mismos datos
+  document.getElementById('classicBody').innerHTML='<h2>Mi CV</h2><div class="cards">'+S.map(s=>`<div class="card"><div class="k">${s.k}</div><h3>${s.name}</h3>${s.html.replace(/<button[^>]*>.*?<\/button>/g,'')}</div>`).join('')+'</div>';
+
+  const $=id=>document.getElementById(id);
+  const game=$('game'),classic=$('classic'),panel=$('panel'),pbody=$('pbody');
+  const visited=new Set();let open=null,running=false;
+
+  $('stations').innerHTML=S.map((s,i)=>`<button data-i="${i}" id="go-${s.id}">${s.name}</button>`).join('');
+
+  const showClassic=()=>{game.style.display='none';classic.classList.add('on');running=false;scrollTo(0,0)};
+  const showGame=()=>{classic.classList.remove('on');game.style.display='';start()};
+  $('toGame').onclick=showGame;
+  $('play').onclick=()=>{$('intro').style.display='none';start();game.focus?.()};
+  $('close').onclick=()=>{panel.classList.remove('on');open=null};
+  $('winClose').onclick=()=>{$('win').style.display='none'};
+  panel.addEventListener('click',async e=>{if(e.target.id==='copyMail'){try{await navigator.clipboard.writeText('emilianodavila11@gmail.com');e.target.textContent='Copiado'}catch(_){e.target.textContent='emilianodavila11@gmail.com'}}});
+
+  if(!window.THREE){$('help').textContent='No se pudo cargar el juego. Usá el CV clásico.';return}
+
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  renderer.shadowMap.enabled=true;
+  game.prepend(renderer.domElement);
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x1240e0);scene.fog=new THREE.Fog(0x1240e0,26,48);
+  const cam=new THREE.PerspectiveCamera(45,1,.1,100);
+
+  scene.add(new THREE.HemisphereLight(0xdfe6ff,0x203070,.8));
+  const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(8,16,6);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18});scene.add(sun);
+
+  const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.7});
+  const box=(w,h,d,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.castShadow=m.receiveShadow=true;return m};
+  const cyl=(rt,rb,h,c,s=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s),M(c));m.castShadow=m.receiveShadow=true;return m};
+
+  // suelo
+  const ground=new THREE.Mesh(new THREE.CylinderGeometry(16,16.6,1,48),M(0x2a3f9e));ground.position.y=-.5;ground.receiveShadow=true;scene.add(ground);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(5.5,6.3,48),new THREE.MeshBasicMaterial({color:0x3a55c8}));ring.rotation.x=-Math.PI/2;ring.position.y=.01;scene.add(ring);
+
+  const label=(text)=>{const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#ffffff';g.beginPath();g.roundRect?g.roundRect(4,14,504,100,24):g.rect(4,14,504,100);g.fill();g.fillStyle='#0b1a5c';g.font='600 46px "Space Grotesk", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(4,1,1);sp.renderOrder=9;return sp};
+
+  // estaciones
+  const builders={
+    softys(g){const b=box(3.2,2,2.4,0xe9eef8);b.position.y=1;g.add(b);const r=box(3.4,.3,2.6,0x1240e0);r.position.y=2.15;g.add(r);const ch=cyl(.3,.38,2.6,0xb7c0d8);ch.position.set(1,3.1,-.6);g.add(ch);const d=box(.9,1.2,.1,0x0b1a5c);d.position.set(0,.6,1.21);g.add(d);g.userData.smoke=ch},
+    escuela(g){const b=box(3,1.8,2.2,0xfff3c4);b.position.y=.9;g.add(b);const roof=new THREE.Mesh(new THREE.ConeGeometry(2.3,1.2,4),M(0xffd84a));roof.rotation.y=Math.PI/4;roof.position.y=2.4;roof.castShadow=true;g.add(roof);const d=box(.8,1.1,.1,0x0b1a5c);d.position.set(0,.55,1.11);g.add(d)},
+    taller(g){const t=box(2.6,.15,1.4,0x8a5a2b);t.position.y=1;g.add(t);[[-1.1,-.55],[1.1,-.55],[-1.1,.55],[1.1,.55]].forEach(([x,z])=>{const l=box(.12,1,.12,0x5a3a1b);l.position.set(x,.5,z);g.add(l)});const gear=new THREE.Mesh(new THREE.TorusGeometry(.45,.16,8,12),M(0xff8a3d));gear.position.set(-.5,1.55,0);gear.castShadow=true;g.add(gear);g.userData.spin=gear;const p=box(.7,.7,.7,0x2b2f3a);p.position.set(.6,1.45,0);g.add(p)},
+    ia(g){const base=cyl(1.6,1.8,.4,0xdfe6ff,24);base.position.y=.2;g.add(base);const dome=new THREE.Mesh(new THREE.SphereGeometry(1.5,24,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x7c9bff,transparent:true,opacity:.8,roughness:.2}));dome.position.y=.4;g.add(dome);const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.55,0),new THREE.MeshStandardMaterial({color:0xffd84a,emissive:0x664400,flatShading:true}));core.position.y=1.1;g.add(core);g.userData.spin=core},
+    buzon(g){const post=box(.2,1.2,.2,0x6b7280);post.position.y=.6;g.add(post);const bx=box(.9,.6,.6,0xe0115f);bx.position.y=1.45;g.add(bx);const flag=box(.06,.5,.18,0xffd84a);flag.position.set(.48,1.65,0);g.add(flag);g.userData.flag=flag}
+  };
+  const R=9.5;
+  S.forEach((s,i)=>{const a=i/S.length*Math.PI*2-Math.PI/2;const g=new THREE.Group();g.position.set(Math.cos(a)*R,0,Math.sin(a)*R);g.lookAt(0,0,0);builders[s.id](g);const lb=label(s.name);lb.position.set(0,4,0);g.add(lb);
+    const pad=new THREE.Mesh(new THREE.CircleGeometry(2.9,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.12}));pad.rotation.x=-Math.PI/2;pad.position.y=.02;pad.position.add(new THREE.Vector3(0,0,2.2).applyQuaternion(g.quaternion).multiplyScalar(0));
+    scene.add(g);const pad2=pad.clone();pad2.position.set(g.position.x*.72,.02,g.position.z*.72);scene.add(pad2);s.g=g;s.pad=pad2;s.spot=new THREE.Vector3(g.position.x*.72,0,g.position.z*.72)});
+
+  // árboles
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+.2,r=13.6+(i%3)*.5;const t=new THREE.Group();const tr=cyl(.15,.2,.8,0x6b4a2b,6);tr.position.y=.4;const lf=new THREE.Mesh(new THREE.ConeGeometry(.8,1.6,7),M(0x3fae6a));lf.position.y=1.5;lf.castShadow=true;t.add(tr,lf);t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(t)}
+
+  // avatar: operario con casco
+  const av=new THREE.Group();
+  const body=box(.8,.9,.5,0xff8a3d);body.position.y=1.25;av.add(body);
+  const stripe=box(.82,.1,.52,0xe9eef8);stripe.position.y=1.15;av.add(stripe);
+  const head=box(.55,.55,.55,0xd9a37a);head.position.y=1.98;av.add(head);
+  const hat=cyl(.36,.4,.22,0xffd84a);hat.position.y=2.33;av.add(hat);const brim=cyl(.48,.48,.05,0xffd84a);brim.position.set(0,2.22,.06);av.add(brim);
+  const eyeM=M(0x0b0d14);[-.12,.12].forEach(x=>{const e=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.02),eyeM);e.position.set(x,2.02,.28);av.add(e)});
+  const legL=box(.3,.8,.32,0x1c2b6b),legR=legL.clone();legL.position.set(-.2,.4,0);legR.position.set(.2,.4,0);
+  const armL=box(.2,.75,.24,0xff8a3d),armR=armL.clone();armL.position.set(-.52,1.25,0);armR.position.set(.52,1.25,0);
+  [legL,legR,armL,armR].forEach(p=>{p.geometry.translate(0,-p.geometry.parameters.height/2+.0,0);});
+  legL.position.y=legR.position.y=.8;armL.position.y=armR.position.y=1.65;
+  av.add(legL,legR,armL,armR);
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.25}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.03;av.add(shadow);
+  scene.add(av);
+
+  // entrada
+  const keys={};let joy={x:0,y:0},target=null;
+  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=true;target=null;if(k.startsWith('arrow'))e.preventDefault()}});
+  addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+  const stick=$('stick'),knob=$('knob');let sid=null;
+  stick.addEventListener('pointerdown',e=>{sid=e.pointerId;stick.setPointerCapture(sid);move(e)});
+  stick.addEventListener('pointermove',e=>{if(e.pointerId===sid)move(e)});
+  const end=()=>{sid=null;joy={x:0,y:0};knob.style.transform=''};
+  stick.addEventListener('pointerup',end);stick.addEventListener('pointercancel',end);
+  function move(e){const b=stick.getBoundingClientRect();let x=e.clientX-b.left-60,y=e.clientY-b.top-60;const l=Math.hypot(x,y),m=45;if(l>m){x*=m/l;y*=m/l}knob.style.transform=`translate(${x}px,${y}px)`;joy={x:x/m,y:y/m};target=null}
+  $('stations').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;target=S[+b.dataset.i].spot.clone()});
+
+  const fit=()=>{const w=game.clientWidth,h=game.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(fit);ro.observe(game);
+
+  const openPanel=s=>{if(open===s)return;open=s;pbody.innerHTML=`<div class="k">${s.k}</div><h2>${s.name}</h2>${s.html}`;panel.classList.add('on');
+    if(!visited.has(s.id)){visited.add(s.id);$('go-'+s.id).classList.add('done');$('count').textContent=`${visited.size} de 5 estaciones`;if(visited.size===5)setTimeout(()=>{$('win').style.display='block'},900)}};
+
+  const camOff=new THREE.Vector3(0,9.5,11);const tmp=new THREE.Vector3();let walk=0,last=performance.now();
+  cam.position.copy(av.position).add(camOff);cam.lookAt(av.position);
+
+  function step(now){
+    if(!running)return;
+    const dt=Math.min((now-last)/1000,.05);last=now;
+    let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+    let dz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
+    if(target){tmp.subVectors(target,av.position);tmp.y=0;if(tmp.length()<.25)target=null;else{tmp.normalize();dx=tmp.x;dz=tmp.z}}
+    const len=Math.hypot(dx,dz);
+    if(len>.05){dx/=Math.max(1,len);dz/=Math.max(1,len);const sp=6;
+      const nx=av.position.x+dx*sp*dt,nz=av.position.z+dz*sp*dt;av.position.x=nx;av.position.z=nz;
+      // límites y choques
+      const r=Math.hypot(av.position.x,av.position.z);if(r>14.5){av.position.x*=14.5/r;av.position.z*=14.5/r}
+      S.forEach(s=>{tmp.subVectors(av.position,s.g.position);tmp.y=0;const d=tmp.length();if(d<2.1){tmp.multiplyScalar((2.1-d)/d);av.position.add(tmp)}});
+      av.rotation.y=Math.atan2(dx,dz);walk+=dt*10;
+    }else walk*=.85;
+    const sw=Math.sin(walk)*(len>.05?.6:0);legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw;armR.rotation.x=sw;
+    body.position.y=1.25+(len>.05?Math.abs(Math.sin(walk))*.05:0);
+    // proximidad
+    let near=null;S.forEach(s=>{const d=av.position.distanceTo(s.spot);s.pad.material.opacity=d<2.9?.35:.12;if(d<2.9)near=s});
+    if(near)openPanel(near);else if(open){panel.classList.remove('on');open=null}
+    // animaciones
+    if(!reduce){S.forEach(s=>{if(s.g.userData.spin){s.g.userData.spin.rotation.y+=dt;s.g.userData.spin.rotation.x+=dt*.5}if(s.g.userData.flag)s.g.userData.flag.rotation.z=Math.sin(now*.003)*.3})}
+    // cámara
+    tmp.copy(av.position).add(camOff);cam.position.lerp(tmp,reduce?1:.08);cam.lookAt(av.position.x,av.position.y+1,av.position.z);
+    renderer.render(scene,cam);requestAnimationFrame(step);
+  }
+  function start(){if(running)return;running=true;fit();last=performance.now();requestAnimationFrame(step)}
+  fit();renderer.render(scene,cam);
+}
+</script>
+</body>
+</html>

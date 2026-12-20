@@ -35,7 +35,8 @@ header h1{font-size:clamp(40px,7vw,72px);letter-spacing:-.02em}
 .contact{display:flex;flex-wrap:wrap;gap:10px}
 .contact button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:#0b1a5c;cursor:pointer}
 .contact button.alt{background:transparent;color:#fff;border:1px solid #ffffff88}
-.contact button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.contact .play{display:inline-flex;align-items:center;font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;background:#ffd84a;color:#0b1a5c;text-decoration:none}
+.contact .play:focus-visible,.contact button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 #stage{position:relative;aspect-ratio:1/1;max-height:62vh;width:100%}
 #stage canvas{width:100%!important;height:100%!important;display:block}
 #stage .cap{position:absolute;left:0;bottom:6px;font-size:13px;color:#c9d4ff}
@@ -75,7 +76,7 @@ footer{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
-<nav><div class="in"><b>Emiliano Dávila</b><a href="#perfil">Perfil</a><a href="#experiencia">Experiencia</a><a href="#formacion">Formación</a><a href="#ia">Con IA</a><a href="#contacto">Contacto</a></div></nav>
+<nav><div class="in"><b>Emiliano Dávila</b><a href="#perfil">Perfil</a><a href="#experiencia">Experiencia</a><a href="#formacion">Formación</a><a href="#ia">Con IA</a><a href="#contacto">Contacto</a><a href="juego/">Juego</a></div></nav>
 
 <header class="band" style="padding-top:clamp(20px,3vw,40px)">
   <div class="in">
@@ -85,6 +86,7 @@ footer{border-top:1px solid var(--line)}
       <div class="tags"><span>Pando, Canelones</span><span>Turnos rotativos</span><span>Libreta E, G2, H</span><span>Carné de salud vigente</span></div>
       <div class="contact" id="contacto">
         <button id="cMail" data-v="emilianodavila11@gmail.com">emilianodavila11@gmail.com · Copiar</button>
+        <a class="play" href="juego/">Jugar mi CV en 3D</a>
       </div>
     </div>
     <div id="stage" aria-label="Figura 3D: una pieza industrial rodeada por una red de nodos que representa la inteligencia artificial">
