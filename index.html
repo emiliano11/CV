@@ -296,12 +296,13 @@ header::after{content:"emilianodavila11@gmail.com · Pando, Canelones";display:b
 'Defino el problema':'I define the problem','Qué necesito y para quién.':'What I need and for whom.','Le pido a la IA':'I ask the AI','Con contexto claro y ejemplos.':'With clear context and examples.','Reviso y corrijo':'I review and fix','No uso nada sin entenderlo.':'I never use anything I don’t understand.','Lo pongo a andar':'I put it to work','Pruebo, ajusto y sigo aprendiendo.':'I test, adjust and keep learning.',
 'Esta página la armé con ayuda de inteligencia artificial y la figura 3D está hecha con Three.js. Eso también forma parte de lo que sé hacer.':'I built this page with the help of artificial intelligence, and the 3D figure is made with Three.js. That is also part of what I can do.',
 'Flechas para moverte · arriba para saltar · X para martillar · o hacé clic en una palabra':'Arrows to move · up to jump · X to hammer · or click any word',
-'Arreglar todo':'Fix everything','Guardar al operario':'Put the operator away','Soltar al operario':'Release the operator','Paf':'Bam'
+'Arreglar con cinta':'Fix with tape','Guardar al operario':'Put the operator away','Soltar al operario':'Release the operator','Paf':'Bam'
     };
-    const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('script,style')?2:1});
+    const apply=()=>{const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('script,style')?2:1});
     const list=[];while(tw.nextNode())list.push(tw.currentNode);
     list.forEach(t=>{const k=t.nodeValue.trim();if(T[k])t.nodeValue=t.nodeValue.replace(k,T[k])});
-    document.querySelectorAll('[data-v]').forEach(b=>{if(b.textContent.includes('Copiar'))b.textContent=b.textContent.replace('Copiar','Copy')});
+    document.querySelectorAll('[data-v]').forEach(b=>{if(b.textContent.includes('Copiar'))b.textContent=b.textContent.replace('Copiar','Copy')})};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
     document.title='Emiliano Dávila CV';
   }
   const pdf=document.getElementById('pdfBtn');if(pdf)pdf.addEventListener('click',()=>{try{window.print()}catch(e){}});
@@ -325,6 +326,13 @@ header::after{content:"emilianodavila11@gmail.com · Pando, Canelones";display:b
 .tilt{transform:rotate(var(--t,0deg));transition:transform .4s}
 .w.wig{display:inline-block;animation:wig .5s}
 @keyframes wig{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+#stage canvas,#stage .cap{transition:opacity .25s}
+#stage.broken canvas,#stage.broken .cap{opacity:0}
+#stage.taped{transform:rotate(-2deg)}
+#stage.taped::before,#stage.taped::after{content:"";position:absolute;left:8%;right:8%;top:46%;height:34px;background:#e6d8a6e6;z-index:3;border-radius:3px;box-shadow:0 2px 0 #0002}
+#stage.taped::before{transform:rotate(22deg)}#stage.taped::after{transform:rotate(-18deg)}
+#op-fix.pulse{animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#op-fix.pulse{animation:none}}
 #op-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 #op-toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:60;background:#ffd84a;color:#0b1a5c;border:2px solid #0b1a5c;border-radius:12px;padding:10px 16px;font:600 16px Inter,sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 #op-toast.on{opacity:1}
@@ -341,7 +349,7 @@ body.op-on .w{cursor:crosshair}
   <div id="op-stick" aria-label="Palanca para mover al operario"><div id="op-knob"></div></div><button id="op-h" aria-label="Martillar">Paf</button>
 </div>
 <div id="op-ui">
-  <button id="op-fix" class="hidden">Arreglar todo</button>
+  <button id="op-fix" class="hidden">Arreglar con cinta</button>
   <button id="op-stop" class="sec hidden">Guardar al operario</button>
   <button id="op-go">Soltar al operario</button>
 </div>
@@ -351,7 +359,7 @@ body.op-on .w{cursor:crosshair}
   const $=id=>document.getElementById(id);
   const cv=$('op-canvas'),ctx=cv.getContext('2d');
   const meter=$('op-meter'),toast=$('op-toast');
-  let on=false,wrapped=false,words=[],plats=[],parts=[],broken=0,raf=0,last=0,days=0,dayT=0,bubble=null;
+  let tut=false,gearBroken=false,on=false,wrapped=false,words=[],plats=[],parts=[],broken=0,raf=0,last=0,days=0,dayT=0,bubble=null;
   const EN=document.documentElement.lang==='en',L=(a,b)=>EN?b:a;
   const EXC=EN?['It was like this when I got here','Preventive maintenance','I didn’t touch that','Leaving it better than I found it','The wind did it','Quality control']:['Estaba así cuando llegué','Es mantenimiento preventivo','Eso no lo toqué yo','Lo dejo mejor de lo que estaba','Fue el viento','Control de calidad'];
   const meterText=()=>L('Días sin accidentes: ','Days without accidents: ')+days+(broken?L(' · Destrozo: ',' · Damage: ')+Math.round(broken/words.length*100)+'%':'');
@@ -374,7 +382,7 @@ body.op-on .w{cursor:crosshair}
     const sy=scrollY,sx=scrollX;plats=[];
     document.querySelectorAll('h1,h2,h3,p,li,.card,.skills>span,.tags>span,.stat div,.flow div,.job,.contact button,.contact a,#stage').forEach(el=>{
       if(el.closest('#op-ui,nav'))return;const r=el.getBoundingClientRect();if(r.width<20||r.height<8)return;
-      plats.push({x:r.left+sx,y:r.top+sy,w:r.width})});
+      plats.push({x:r.left+sx,y:r.top+sy,w:r.width,el})});
     plats.push({x:-1e4,y:document.documentElement.scrollHeight-4,w:3e4});
   }
   function fit(){const d=Math.min(devicePixelRatio,2);cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);ctx.imageSmoothingEnabled=false}
@@ -409,7 +417,19 @@ body.op-on .w{cursor:crosshair}
     if(broken===Math.floor(words.length*.6))say(L('Casi no queda CV. El botón Arreglar todo te espera.','Barely any CV left. The Fix everything button is waiting.'));
     return true;
   }
+  function breakGear(p){
+    gearBroken=true;const st=document.getElementById('stage');st.classList.add('broken');
+    const r=st.getBoundingClientRect(),cx=r.left+scrollX+r.width/2,cy=r.top+scrollY+r.height/2;
+    for(let i=0;i<34;i++)parts.push({shard:1,x:cx+(Math.random()-.5)*r.width*.4,y:cy+(Math.random()-.5)*r.height*.4,w:0,h:0,vx:(Math.random()-.5)*520,vy:-200-Math.random()*420,a:Math.random()*6,va:(Math.random()-.5)*12,life:2.4,s:8+Math.random()*16,col:['#dfe6ff','#c9d1e6','#9aa3b5','#ffd84a'][i%4]});
+    P.vy=-380;talk(L('Ups... estaba así cuando llegué','Oops... it was like this when I got here'));days=0;
+    const fb=$('op-fix');fb.classList.remove('hidden');fb.classList.add('pulse');
+    say(L('Rompí el engranaje. Tocá Arreglar con cinta para dejarlo como nuevo.','I broke the gear. Tap Fix with tape to make it good as new.'));
+  }
   function fixAll(){
+    $('op-fix').classList.remove('pulse');
+    const st=document.getElementById('stage');
+    if(gearBroken&&st.classList.contains('broken')){st.classList.remove('broken');st.classList.add('taped');setTimeout(()=>st.classList.remove('taped'),4500)}
+    if(tut){tut=false;setTimeout(()=>say(matchMedia('(pointer:coarse)').matches?L('¡Bien! Ahora movelo con la palanca y rompé lo que quieras con Paf.','Nice! Now move it with the stick and smash anything with Bam.'):L('¡Bien! Ahora movelo con las flechas y rompé lo que quieras con X.','Nice! Now move it with the arrows and smash anything with X.')),2800)}
     const fixed=words.filter(s=>s.dataset.b);
     fixed.forEach(s=>{delete s.dataset.b;s.style.visibility='';s.style.setProperty('--r',(Math.random()*10-5).toFixed(1)+'deg');s.classList.add('taped')});
     const secs=[...document.querySelectorAll('header,section,footer')];secs.forEach(e=>{e.classList.add('tilt');e.style.setProperty('--t',(Math.random()*1.4-.7).toFixed(2)+'deg')});
@@ -428,13 +448,15 @@ body.op-on .w{cursor:crosshair}
     const oy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;P.step+=dt*10;
     P.x=Math.max(scrollX+4,Math.min(P.x,scrollX+document.documentElement.clientWidth-P.w-4));
     P.ground=false;
-    if(P.vy>=0)for(const p of plats){if(P.x+P.w>p.x+4&&P.x<p.x+p.w-4&&oy+P.h<=p.y+2&&P.y+P.h>=p.y){P.y=p.y-P.h;P.vy=0;P.ground=true;break}}
+    let landed=null;
+    if(P.vy>=0)for(const p of plats){if(P.x+P.w>p.x+4&&P.x<p.x+p.w-4&&oy+P.h<=p.y+2&&P.y+P.h>=p.y){P.y=p.y-P.h;landed=P.vy;P.vy=0;P.ground=true;if(tut&&!gearBroken&&p.el&&p.el.id==='stage')breakGear(p);break}}
     if(P.swing>0){P.swing-=dt*60;if(P.swing<=7&&!P.hitDone){P.hitDone=1;const hx=P.face>0?P.x+P.w-4:P.x-36;hit(hx,P.y-10,40,P.h+16,P.face)}}
     // cámara: seguir al operario
     const syv=P.y-scrollY;if(syv>innerHeight*.7)scrollTo(scrollX,P.y-innerHeight*.7);else if(syv<innerHeight*.25&&scrollY>0)scrollTo(scrollX,Math.max(0,P.y-innerHeight*.25));
     // dibujar
     ctx.clearRect(0,0,innerWidth,innerHeight);
     for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.vy+=1500*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt;q.life-=dt;if(q.life<=0){parts.splice(i,1);continue}
+      if(q.shard){ctx.save();ctx.globalAlpha=Math.min(1,q.life);ctx.translate(q.x-scrollX,q.y-scrollY);ctx.rotate(q.a);ctx.fillStyle=q.col;ctx.beginPath();ctx.moveTo(-q.s/2,q.s/3);ctx.lineTo(q.s/2,q.s/2);ctx.lineTo(0,-q.s/2);ctx.fill();ctx.restore();continue}
       ctx.save();ctx.globalAlpha=Math.min(1,q.life);ctx.translate(q.x-scrollX+q.w/2,q.y-scrollY+q.h/2);ctx.rotate(q.a);ctx.font=q.font;ctx.fillStyle=q.col;ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText(q.t,0,0);ctx.restore()}
     drawP(P.x-scrollX,P.y-scrollY);
     dayT+=dt;if(dayT>2.5){dayT=0;days++;meter.textContent=meterText()}
@@ -445,15 +467,19 @@ body.op-on .w{cursor:crosshair}
   }
   function swing(){if(P.swing<=0){P.swing=14;P.hitDone=0}}
 
-  function start(){
+  function start(t){
     if(on)return;on=true;document.body.classList.add('op-on');wrap();fit();collect();
     P.x=scrollX+innerWidth*.6;P.y=scrollY+20;P.vx=P.vy=0;
+    const st=document.getElementById('stage');
+    if(t===true&&st){tut=true;const r=st.getBoundingClientRect();P.x=r.left+scrollX+r.width/2-P.w/2;P.y=Math.max(scrollY,r.top+scrollY-260)}
     meter.style.display='block';$('op-go').classList.add('hidden');$('op-stop').classList.remove('hidden');
-    last=performance.now();raf=requestAnimationFrame(step);meter.textContent=meterText();say(matchMedia('(pointer:coarse)').matches?L('Mové al operario con la palanca y rompé con Paf.','Move the operator with the stick and smash with Bam.'):L('Usá el martillo: cada palabra se puede romper.','Use the hammer: every word can be broken.'));
+    last=performance.now();raf=requestAnimationFrame(step);meter.textContent=meterText();if(!tut)say(matchMedia('(pointer:coarse)').matches?L('Mové al operario con la palanca y rompé con Paf.','Move the operator with the stick and smash with Bam.'):L('Usá el martillo: cada palabra se puede romper.','Use the hammer: every word can be broken.'));
   }
   function stop(){on=false;cancelAnimationFrame(raf);ctx.clearRect(0,0,innerWidth,innerHeight);document.body.classList.remove('op-on');meter.style.display='none';$('op-go').classList.remove('hidden');$('op-stop').classList.add('hidden')}
 
-  $('op-go').onclick=start;$('op-stop').onclick=stop;$('op-fix').onclick=fixAll;
+  $('op-go').onclick=()=>start();
+  addEventListener('load',()=>{if(new URLSearchParams(location.search).get('print')==='1')return;let seen=false;try{seen=sessionStorage.getItem('opTut')==='1';sessionStorage.setItem('opTut','1')}catch(e){}
+    if(!seen&&scrollY<50)setTimeout(()=>start(true),1400)});$('op-stop').onclick=stop;$('op-fix').onclick=fixAll;
   addEventListener('keydown',e=>{if(!on)return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup','a','d','w',' ','x','j'].includes(k)){e.preventDefault();keys[k]=true;if(k==='x'||k==='j')swing()}if(k==='escape')stop()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
     const st=$('op-stick'),kn=$('op-knob');let sp=null;
