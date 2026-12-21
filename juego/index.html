@@ -267,11 +267,35 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   let truckSpeed=0;
 
   // avatar
-  const av=new THREE.Group();
-  const torso=at(box(.8,.9,.5,0xff8a3d),0,1.25,0);av.add(torso,at(box(.82,.1,.52,0xeef1fb),0,1.15,0),at(box(.55,.55,.55,0xd9a37a),0,1.98,0),at(cyl(.36,.4,.22,0xffd84a),0,2.33,0),at(cyl(.48,.48,.05,0xffd84a),0,2.22,.06));
-  [-.12,.12].forEach(x=>av.add(at(new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.02),M(0x0b0d14)),x,2.02,.28)));
-  const limb=(w,h,d,c,x,y)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(0,-h/2,0);const m=new THREE.Mesh(g,M(c));m.castShadow=true;m.position.set(x,y,0);av.add(m);return m};
-  const legL=limb(.3,.8,.32,0x1c2b6b,-.2,.8),legR=limb(.3,.8,.32,0x1c2b6b,.2,.8),armL=limb(.2,.75,.24,0xff8a3d,-.52,1.65),armR=limb(.2,.75,.24,0xff8a3d,.52,1.65);
+  const av=new THREE.Group();const SKIN=0xd9a37a,TEE=0xff8a3d,SHORT=0x2f3a52,CANVAS=0x1c2230;
+  const body=new THREE.Group();av.add(body);// todo lo que rebota al caminar
+  const piece=(parent,w,h,d,c,x,y,z,o)=>{const m=box(w,h,d,c,o);m.position.set(x,y,z);parent.add(m);return m};
+  // remera holgada: cuerpo ancho, un poco larga y con mangas anchas
+  const torso=piece(body,.9,.95,.56,TEE,0,1.32,0);piece(body,.94,.12,.6,TEE,0,.88,0);piece(body,.3,.04,.02,0xffe1c2,0,1.75,.29);
+  const head=new THREE.Group();head.position.set(0,1.98,0);body.add(head);
+  piece(head,.52,.55,.52,SKIN,0,0,0);piece(head,.56,.18,.56,0x2a1d14,0,.3,-.02);piece(head,.56,.3,.12,0x2a1d14,0,.1,-.24);
+  [-.12,.12].forEach(x=>piece(head,.07,.08,.02,0x0b0d14,x,.04,.27));piece(head,.14,.03,.02,0x8a4b3a,0,-.12,.27);
+  // brazo: manga + antebrazo con codo
+  const arm=(side)=>{const sh=new THREE.Group();sh.position.set(side*.56,1.72,0);body.add(sh);
+    const sl=box(.3,.38,.34,TEE);sl.position.y=-.16;sh.add(sl);
+    const up=box(.18,.22,.2,SKIN);up.position.y=-.42;sh.add(up);
+    const el=new THREE.Group();el.position.y=-.52;sh.add(el);const fa=box(.17,.36,.19,SKIN);fa.position.y=-.18;el.add(fa);
+    return {sh,el}};
+  const armL=arm(-1),armR=arm(1);
+  // pierna: short + rodilla + zapatilla de lona alta (sin logo)
+  const leg=(side)=>{const hip=new THREE.Group();hip.position.set(side*.21,.92,0);av.add(hip);
+    const sh=box(.36,.42,.4,SHORT);sh.position.y=-.2;hip.add(sh);
+    const th=box(.22,.12,.24,SKIN);th.position.y=-.46;hip.add(th);
+    const kn=new THREE.Group();kn.position.y=-.5;hip.add(kn);
+    const sk=box(.2,.3,.22,SKIN);sk.position.y=-.15;kn.add(sk);
+    const shoe=new THREE.Group();shoe.position.y=-.32;kn.add(shoe);
+    const top=box(.24,.16,.3,CANVAS);top.position.set(0,.02,.02);shoe.add(top);
+    const sole=box(.26,.07,.4,0xf4f4f0);sole.position.set(0,-.08,.06);shoe.add(sole);
+    const toe=box(.25,.08,.1,0xf4f4f0);toe.position.set(0,-.02,.22);shoe.add(toe);
+    const lace=box(.12,.02,.14,0xf4f4f0);lace.position.set(0,.11,.06);shoe.add(lace);
+    return {hip,kn}};
+  const legL=leg(-1),legR=leg(1);
+  let amp=0,speed=0,lean=0;
   av.position.set(-9,0,-6);scene.add(av);
   let driving=false;
 
@@ -322,8 +346,17 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
       wheels.forEach(w=>w.rotation.x+=truckSpeed*dt/.42);
       av.position.copy(truck.position);
     }else{
-      if(len>.05){dx/=Math.max(1,len);dz/=Math.max(1,len);av.position.x+=dx*6*dt;av.position.z+=dz*6*dt;push(av.position,.5);av.rotation.y=Math.atan2(dx,dz);walk+=dt*10}else walk*=.85;
-      const sw=Math.sin(walk)*(len>.05?.6:0);legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw;armR.rotation.x=sw;torso.position.y=1.25+(len>.05?Math.abs(Math.sin(walk))*.05:0);
+      const moving=len>.05;
+      speed+=((moving?6:0)-speed)*Math.min(1,dt*(moving?8:10));
+      if(moving){dx/=Math.max(1,len);dz/=Math.max(1,len);av.rotation.y=angLerp(av.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*12))}
+      tmp.set(0,0,1).applyAxisAngle(UP,av.rotation.y);if(speed>.05){av.position.x+=tmp.x*speed*dt;av.position.z+=tmp.z*speed*dt;push(av.position,.5)}
+      walk+=dt*speed*1.75;amp+=((speed/6)-amp)*Math.min(1,dt*8);lean+=((moving?.12:0)-lean)*Math.min(1,dt*6);
+      const t=reduce?0:walk,sw=Math.sin(t)*.7*amp,idle=Math.sin(performance.now()/600)*.015*(1-amp);
+      legL.hip.rotation.x=sw;legR.hip.rotation.x=-sw;
+      legL.kn.rotation.x=Math.max(0,-Math.sin(t))*.9*amp;legR.kn.rotation.x=Math.max(0,Math.sin(t))*.9*amp;
+      armL.sh.rotation.x=-sw*.85;armR.sh.rotation.x=sw*.85;armL.el.rotation.x=-.25-.35*amp;armR.el.rotation.x=-.25-.35*amp;
+      armL.sh.rotation.z=-.08;armR.sh.rotation.z=.08;
+      body.position.y=Math.abs(Math.cos(t))*.07*amp+idle;body.rotation.x=lean;head.rotation.y=Math.sin(t*.5)*.05*amp;
       carBtn.style.display=av.position.distanceTo(truck.position)<3.4?'inline-flex':'none';
     }
     if(driving)carBtn.style.display='inline-flex';
