@@ -84,7 +84,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   <div id="places" aria-label="Ir a un lugar"></div>
   <aside id="panel" aria-live="polite"><button class="close" id="close">Cerrar</button><div id="pbody"></div></aside>
   <button class="btn" id="car">Subir a la camioneta (E)</button>
-  <div id="help">Movete con las flechas o W A S D · E para subir o bajar · clic derecho y arrastrá para girar</div>
+  <div id="help">Movete con las flechas o W A S D · Shift para correr · E para subir o bajar · arrastrá con el mouse para girar</div>
   <div id="stick" aria-hidden="true"><div id="knob"></div></div>
   <div id="win" role="status"><h2>¡Recorriste todo!</h2><p>Ya conocés mi casa, mi trabajo y lo que estudio. Si te gustó, escribime a emilianodavila11@gmail.com.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="b" id="pdfLink" href="../?print=1" style="background:#0b1a5c;color:#fff">Descargar mi CV en PDF</a><button class="ghost" style="color:#0b1a5c;border-color:#0b1a5c;background:transparent" id="winClose">Seguir paseando</button></div></div>
   <div id="pulp" role="dialog" aria-label="Juego de la pasta"><div class="pbox">
@@ -125,7 +125,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
     const set=(sel,t)=>{const el=document.querySelector(sel);if(el)el.innerHTML=t};
     set('#intro h2','Welcome to my neighborhood');set('#intro p','I’m Emiliano, an industrial operator at Softys and a Mechatronics student. Walk around or hop in my pickup to visit my home, the factory where I work, the school, the workshop and my AI lab.');
     set('#play','Start');document.querySelectorAll('a[href="../"]').forEach(a=>{a.textContent='View classic CV';a.href='../?lang=en'});
-    set('#help','Move with the arrows or W A S D · E to get in or out · right-click and drag to rotate');set('#close','Close');
+    set('#help','Move with the arrows or W A S D · Shift to run · E to get in or out · drag with the mouse to rotate');set('#close','Close');
     set('#win h2','You saw it all!');set('#win p','Now you know my home, my work and what I study. If you liked it, email me at emilianodavila11@gmail.com.');set('#winClose','Keep exploring');
     const pl=$('pdfLink');pl.textContent='Download my CV as PDF';pl.href='../?print=1&lang=en';$('car').textContent='Get in the pickup (E)';$('count').textContent='0 of 5 places';
   }
@@ -301,7 +301,7 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
 
   // entrada
   const keys={};let joy={x:0,y:0},target=null;
-  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=true;target=null;if(k.startsWith('arrow'))e.preventDefault()}if(k==='e'&&!e.repeat)toggleCar()});
+  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='shift')keys.shift=true;if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=true;target=null;if(k.startsWith('arrow'))e.preventDefault()}if(k==='e'&&!e.repeat)toggleCar()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
   const stick=$('stick'),knob=$('knob');let sid=null;
   const move=e=>{const b=stick.getBoundingClientRect();let x=e.clientX-b.left-60,y=e.clientY-b.top-60;const l=Math.hypot(x,y),m=45;if(l>m){x*=m/l;y*=m/l}knob.style.transform=`translate(${x}px,${y}px)`;joy={x:x/m,y:y/m};target=null};
@@ -312,20 +312,20 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   let lastToggle=0;
   function toggleCar(){
     const t=performance.now();if(t-lastToggle<400)return;lastToggle=t;
-    if(driving){driving=false;truckSpeed=0;const side=new THREE.Vector3(-1.8,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);av.position.copy(truck.position).add(side);av.visible=true;carBtn.textContent=L('Subir a la camioneta (E)','Get in the pickup (E)');$('help').textContent=L('Movete con las flechas o W A S D · E para subir o bajar · clic derecho y arrastrá para girar','Move with the arrows or W A S D · E to get in or out · right-click and drag to rotate')}
+    if(driving){driving=false;truckSpeed=0;const side=new THREE.Vector3(-1.8,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),truck.rotation.y);av.position.copy(truck.position).add(side);av.visible=true;carBtn.textContent=L('Subir a la camioneta (E)','Get in the pickup (E)');$('help').textContent=L('Movete con las flechas o W A S D · Shift para correr · E para subir o bajar · arrastrá con el mouse para girar','Move with the arrows or W A S D · Shift to run · E to get in or out · drag with the mouse to rotate')}
     else if(av.position.distanceTo(truck.position)<3.4){driving=true;av.visible=false;carBtn.textContent=L('Bajar de la camioneta (E)','Get out of the pickup (E)');$('help').textContent=L('Manejá con las flechas o W A S D · E para bajar','Drive with the arrows or W A S D · E to get out')}
   }
 
   let yaw=0,zoom=1,drag=null;const cvEl=renderer.domElement;
   cvEl.addEventListener('contextmenu',e=>e.preventDefault());
-  cvEl.addEventListener('pointerdown',e=>{if(e.button===2||e.pointerType==='touch'){drag={id:e.pointerId,x:e.clientX};cvEl.setPointerCapture(e.pointerId)}});
+  cvEl.addEventListener('pointerdown',e=>{if(e.button===0||e.button===2||e.pointerType==='touch'){drag={id:e.pointerId,x:e.clientX};cvEl.setPointerCapture(e.pointerId)}});
   cvEl.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.008;drag.x=e.clientX}});
   ['pointerup','pointercancel'].forEach(ev=>cvEl.addEventListener(ev,e=>{if(drag&&e.pointerId===drag.id)drag=null}));
   cvEl.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(1.8,Math.max(.6,zoom*(e.deltaY>0?1.08:.93)))},{passive:false});
   const fit=()=>{const w=game.clientWidth,h=game.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
   const ro=new ResizeObserver(fit);ro.observe(game);
   const openPanel=s=>{if(open===s)return;open=s;pbody.innerHTML=`<div class="k">${s.k}</div><h2>${s.name}</h2>${s.html}`;panel.classList.add('on');
-    if(!visited.has(s.id)){visited.add(s.id);$('go-'+s.id).classList.add('done');$('count').textContent=L(`${visited.size} de 5 lugares`,`${visited.size} of 5 places`);if(visited.size===5)setTimeout(()=>{$('win').style.display='block'},900)}};
+    if(!visited.has(s.id)){visited.add(s.id);$('go-'+s.id).classList.add('done');$('count').textContent=L(`${visited.size} de 5 lugares`,`${visited.size} of 5 places`);if(visited.size===5)setTimeout(celebrate,900)}};
 
   const tmp=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);let walk=0,last=performance.now();
   const camWalk=new THREE.Vector3(0,10,12),camDrive=new THREE.Vector3(0,15,17);
@@ -347,10 +347,10 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
       av.position.copy(truck.position);
     }else{
       const moving=len>.05;
-      speed+=((moving?6:0)-speed)*Math.min(1,dt*(moving?8:10));
+      const run=moving&&keys.shift,top=run?11:6;speed+=((moving?top:0)-speed)*Math.min(1,dt*(moving?6:10));
       if(moving){dx/=Math.max(1,len);dz/=Math.max(1,len);av.rotation.y=angLerp(av.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*12))}
       tmp.set(0,0,1).applyAxisAngle(UP,av.rotation.y);if(speed>.05){av.position.x+=tmp.x*speed*dt;av.position.z+=tmp.z*speed*dt;push(av.position,.5)}
-      walk+=dt*speed*1.75;amp+=((speed/6)-amp)*Math.min(1,dt*8);lean+=((moving?.12:0)-lean)*Math.min(1,dt*6);
+      walk+=dt*(speed>6?6*1.75+(speed-6)*1.1:speed*1.75);amp+=((Math.min(speed,6)/6+(speed>6?(speed-6)/10:0))-amp)*Math.min(1,dt*8);lean+=((moving?(run?.28:.12):0)-lean)*Math.min(1,dt*6);
       const t=reduce?0:walk,sw=Math.sin(t)*.7*amp,idle=Math.sin(performance.now()/600)*.015*(1-amp);
       legL.hip.rotation.x=sw;legR.hip.rotation.x=-sw;
       legL.kn.rotation.x=Math.max(0,-Math.sin(t))*.9*amp;legR.kn.rotation.x=Math.max(0,Math.sin(t))*.9*amp;
@@ -369,8 +369,21 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
     smoke.forEach(p=>{p.userData.t+=dt*(reduce?0:1);const t=p.userData.t%4;p.position.set(chimneyW.x+Math.sin(t*1.3+p.id)*.6+t*.5,chimneyW.y+t*1.6,chimneyW.z+t*.2);const s=.5+t*.55;p.scale.set(s,s,s);p.material.opacity=Math.max(0,.75-t*.19)});
     // cámara
     tmp.copy(driving?camDrive:camWalk).multiplyScalar(zoom).applyAxisAngle(UP,yaw).add(me.position);cam.position.lerp(tmp,reduce||drag?1:.07);cam.lookAt(me.position.x,1,me.position.z);
+    stepFw(dt);
     renderer.render(scene,cam);requestAnimationFrame(step);
   }
+  // fuegos artificiales al ganar
+  const fw=[];const fwGeo=new THREE.SphereGeometry(.09,6,4);
+  function burst(x,y,z){const col=new THREE.Color().setHSL(Math.random(),.9,.6);for(let i=0;i<70;i++){const m=new THREE.Mesh(fwGeo,new THREE.MeshBasicMaterial({color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+      const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),v=6+Math.random()*3;m.position.set(x,y,z);m.userData={v:new THREE.Vector3(Math.sin(ph)*Math.cos(th)*v,Math.cos(ph)*v,Math.sin(ph)*Math.sin(th)*v),life:1.6+Math.random()*.6};scene.add(m);fw.push(m)}}
+  function rocket(){const c=av.visible?av.position:truck.position,a=Math.random()*Math.PI*2,r=6+Math.random()*8;
+    const m=new THREE.Mesh(fwGeo,new THREE.MeshBasicMaterial({color:0xffe9a8}));m.position.set(c.x+Math.cos(a)*r,.5,c.z+Math.sin(a)*r);m.userData={rocket:true,v:new THREE.Vector3(0,16+Math.random()*4,0),top:9+Math.random()*5};scene.add(m);fw.push(m)}
+  function stepFw(dt){for(let i=fw.length-1;i>=0;i--){const m=fw[i],u=m.userData;
+      if(u.rocket){m.position.addScaledVector(u.v,dt);if(m.position.y>=u.top){burst(m.position.x,m.position.y,m.position.z);scene.remove(m);fw.splice(i,1)}continue}
+      u.v.y-=7*dt;u.v.multiplyScalar(1-dt*.9);m.position.addScaledVector(u.v,dt);u.life-=dt;m.material.opacity=Math.max(0,Math.min(1,u.life));if(u.life<=0){scene.remove(m);m.material.dispose();fw.splice(i,1)}}}
+  function celebrate(){panel.classList.remove('on');open=null;
+    if(!reduce){for(let i=0;i<10;i++)setTimeout(rocket,i*450+Math.random()*200)}
+    setTimeout(()=>{$('win').style.display='block'},reduce?0:1200)}
   function start(){if(running)return;running=true;fit();last=performance.now();requestAnimationFrame(step)}
   {const h=new Date().getHours();setNight(h>=20||h<7)}
   $('play').onclick=()=>{$('intro').style.display='none';start()};
