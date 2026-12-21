@@ -319,8 +319,9 @@ header::after{content:"emilianodavila11@gmail.com · Pando, Canelones";display:b
     document.title='Emiliano Dávila CV';
   }
   // Dirección de la página de Centra Labs: cuando esté publicada, ponerla acá y el botón aparece solo
-  const CENTRA_URL='';
-  const cl=document.getElementById('centraLink');if(cl&&CENTRA_URL){cl.href=CENTRA_URL;cl.hidden=false}
+  const CENTRA_URL='https://estado-abierto.netlify.app';
+  const CENTRA_PUBLICA=false; // pasar a true cuando la página sea pública
+  const cl=document.getElementById('centraLink');if(cl&&CENTRA_URL){cl.href=CENTRA_URL;cl.hidden=!CENTRA_PUBLICA}
   const pdf=document.getElementById('pdfBtn');if(pdf)pdf.addEventListener('click',()=>{try{window.print()}catch(e){}});
   if(q.get('print')==='1')setTimeout(()=>{try{window.print()}catch(e){}},900);
 })();
