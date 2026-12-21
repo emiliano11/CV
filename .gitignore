@@ -1,0 +1,8 @@
+# Nunca subir claves ni contraseñas (la clave de Anthropic va solo en Cloudflare)
+.env
+.env.*
+.dev.vars
+.wrangler/
+node_modules/
+*.pem
+*.key
