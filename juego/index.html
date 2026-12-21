@@ -377,8 +377,8 @@ button:focus-visible,a.b:focus-visible{outline:3px solid #ffd84a;outline-offset:
   function burst(x,y,z){const col=new THREE.Color().setHSL(Math.random(),1,.55);for(let i=0;i<80;i++){const m=new THREE.Mesh(fwGeo,new THREE.MeshBasicMaterial({color:col,transparent:true,toneMapped:false,fog:false,blending:night?THREE.AdditiveBlending:THREE.NormalBlending,depthWrite:false}));
       const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),v=6+Math.random()*3;m.position.set(x,y,z);m.userData={v:new THREE.Vector3(Math.sin(ph)*Math.cos(th)*v,Math.cos(ph)*v,Math.sin(ph)*Math.sin(th)*v),life:1.6+Math.random()*.6};scene.add(m);fw.push(m)}}
   function rocket(){const c=av.visible?av.position:truck.position;const fwd=new THREE.Vector3().subVectors(c,cam.position);fwd.y=0;fwd.normalize();const side=new THREE.Vector3(-fwd.z,0,fwd.x);
-    const p=c.clone().addScaledVector(fwd,5+Math.random()*7).addScaledVector(side,(Math.random()-.5)*12);
-    const m=new THREE.Mesh(fwGeo,new THREE.MeshBasicMaterial({color:0xffe9a8}));m.position.set(p.x,.5,p.z);m.userData={rocket:true,v:new THREE.Vector3(0,14+Math.random()*4,0),top:5+Math.random()*4};scene.add(m);fw.push(m)}
+    const p=c.clone().addScaledVector(fwd,1.5+Math.random()*5).addScaledVector(side,(Math.random()-.5)*10);
+    const m=new THREE.Mesh(fwGeo,new THREE.MeshBasicMaterial({color:0xffe9a8}));m.position.set(p.x,.5,p.z);m.userData={rocket:true,v:new THREE.Vector3(0,14+Math.random()*4,0),top:3.2+Math.random()*2.6};scene.add(m);fw.push(m)}
   function stepFw(dt){for(let i=fw.length-1;i>=0;i--){const m=fw[i],u=m.userData;
       if(u.rocket){m.position.addScaledVector(u.v,dt);if(m.position.y>=u.top){burst(m.position.x,m.position.y,m.position.z);scene.remove(m);fw.splice(i,1)}continue}
       u.v.y-=7*dt;u.v.multiplyScalar(1-dt*.9);m.position.addScaledVector(u.v,dt);u.life-=dt;m.material.opacity=Math.max(0,Math.min(1,u.life));if(u.life<=0){scene.remove(m);m.material.dispose();fw.splice(i,1)}}}
